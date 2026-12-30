@@ -1,0 +1,10 @@
+s=open('undead.py').read()
+def r(a,b,n=1):
+    global s; assert s.count(a)>=1,a; s=s.replace(a,b,n)
+r("random.seed(9 if reed else 5); c=Char(kind); w=1.3 if reed else .95;","CF=KINDS.get(kind); random.seed(9 if reed else 5); c=Char(kind); w=CF['w'] if CF else 1.3 if reed else .95;")
+r("    b=c.bone; b('jaw'","    if CF: SK,SKD,CL,CLD=[hexc(x) for x in CF['col']]\n    b=c.bone; b('jaw'")
+r("hexc(0xffb24a) if wk else GLOW","hexc(CF['eye']) if CF else hexc(0xffb24a) if wk else GLOW")
+r("    if not reed:\n        HR=[]","    if CF: CF['fit'](c,w,skin); return c\n    if not reed:\n        HR=[]")
+i=s.index("if __name__=='__main__':"); j=s.index("def build(kind):")
+s=s[:j]+open('outfits.py').read()+"\n"+s[j:i]+open('beasts.py').read()
+open('foes.py','w').write(s)
