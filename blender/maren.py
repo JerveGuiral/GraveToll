@@ -174,6 +174,35 @@ def anims(c):
     c.action('win',{0:base,.4:up_,1.4:{**up_,'cape1':(58,0,6),'cape2':(56,0,-10)},2.4:up_})
     dn=B(hips=(-86,0,0),hips_at=(0,.35,-.78),spine=(-4,0,0),chest=(-4,0,8),neck=(0,0,10),head=(6,0,28),thighL=(-6,0,14),shinL=(24,0,0),thighR=(-22,0,-12),shinR=(46,0,0),uarmL=(-10,-62,0),farmL=(-16,0,0),uarmR=(-6,58,0),farmR=(-12,0,0),weapon=(10,0,-50),cape1=(4,0,0),cape2=(0,0,0),tail1=(-30,0,0),tail2=(-20,0,0),skirtB=(0,0,0),skirtF=(0,0,0))
     c.action('die',{0:base,.25:B(hips=(-22,0,-10),hips_at=(0,.08,-.2),spine=(-14,0,0),chest=(-12,0,0),head=(-20,0,0),thighL=(-60,0,8),shinL=(80,0,0),thighR=(-20,0,-8),shinR=(70,0,0),uarmL=(-60,-40,0),uarmR=(-40,40,0)),.7:dn,1:dn})
+    # ---- bow, daggers and wand ----
+    # side on, the bow arm straight ahead and the other hand at the cheek (k: 1 drawn, 0 let go), aimed e degrees up
+    def aim(e,k,dz=0,b_=58): return B(hips=(0,0,b_*.55),spine=(-e*.12+4,0,b_*.25),chest=(-e*.16,0,b_*.2),neck=(0,0,-b_*.35),head=(-e*.3-2,0,-b_*.6),hips_at=(0,0,-.08+dz),uarmR=(-88-e*.72,0,-b_*.98),farmR=(-4,0,0),weapon=(2,0,0),uarmL=(-74-e*.6,0,-20+58*k),farmL=(-128+34*(1-k),0,0) if k else (-40,0,0),thighL=(-22,0,20),shinL=(26,0,0),thighR=(8,0,-24),shinR=(18,0,0),cape1=(16+20*(1-k),0,-8),cape2=(14+18*(1-k),0,-8),tail2=(14,0,-10),skirtB=(14,0,0))
+    c.action('shoot1',{0:aim(0,.35),.09:aim(0,1),.13:aim(0,1,-.01),.17:aim(2,0,.01),.27:aim(1,0),.44:base})
+    c.action('shoot2',{0:aim(0,.3,-.05),.09:aim(-4,1,-.12),.13:aim(-4,1,-.13),.17:aim(-2,0,-.1),.27:aim(-1,0,-.1),.44:base})
+    c.action('draw',{0:base,.2:aim(-3,.8,-.12),.9:{**aim(-3,1.08,-.17),'cape2':(24,0,4)}})
+    c.action('loose',{0:aim(-3,1.05,-.16),.05:aim(0,0,-.12),.2:aim(2,0,-.1),.42:base})
+    c.action('skyshot',{0:base,.16:aim(58,1,-.1),.26:aim(60,1.06,-.12),.31:aim(62,0,-.04),.6:aim(58,0,-.04),.8:base})
+    # daggers: short, close, always moving; q is which hand leads
+    def stab(q,z,fw):
+        O=B(hips=(10,0,z),spine=(12,0,z*.4),chest=(6,0,z*.5),head=(-16,0,-z*1.3),hips_at=(0,-.1*fw,-.2),thighL=(-64,0,4) if q>0 else (6,0,10),shinL=(58,0,0) if q>0 else (34,0,0),thighR=(30,0,-8) if q>0 else (-62,0,-4),shinR=(18,0,0) if q>0 else (60,0,0),footR=(20,0,0) if q>0 else (-4,0,0),cape1=(26+20*fw,0,0),cape2=(20+18*fw,0,0),skirtB=(30,0,0),tail2=(30,0,0))
+        hit=((-90,0,-z*1.9*q),(-6,0,0)); back=((10,-18*1,-14) if q>0 else (14,14,14),(-96,0,0)); a,b=(hit,back)
+        r,l=(a,b) if q>0 else (b,a); O.update({'uarmR':(r[0][0],r[0][1],r[0][2] if q>0 else -r[0][2]),'farmR':r[1],'uarmL':(l[0][0],l[0][1],l[0][2]),'farmL':l[1],'weapon':(84,0,0) if q>0 else (30,0,-10),'handL':(84,0,0) if q<0 else (30,0,0)}); return O
+    rd=B(hips=(8,0,0),spine=(12,0,0),chest=(6,0,0),head=(-14,0,0),hips_at=(0,0,-.16),uarmR=(-4,16,-12),farmR=(-92,0,0),uarmL=(-10,-16,12),farmL=(-88,0,0),weapon=(40,0,0),handL=(40,0,0),thighL=(-40,0,10),shinL=(48,0,0),thighR=(16,0,-10),shinR=(34,0,0))
+    c.action('stab1',{0:rd,.05:stab(1,26,.6),.09:stab(1,34,1),.15:stab(1,32,1),.28:base}); c.action('stab2',{0:rd,.05:stab(-1,-26,.6),.09:stab(-1,-34,1),.15:stab(-1,-32,1),.28:base})
+    xx=lambda o,f:B(hips=(10*f,0,0),spine=(16*f-6,0,0),chest=(12*f-8,0,0),head=(-14*f,0,0),hips_at=(0,-.12*f,-.14-.1*f),uarmR=(-84,0,-78+118*o),uarmL=(-84,0,78-118*o),farmR=(-14,0,0),farmL=(-14,0,0),weapon=(78,0,0),handL=(78,0,0),thighL=(-30-44*f,0,8),shinL=(40+22*f,0,0),thighR=(10+26*f,0,-8),shinR=(26,0,0),cape1=(20+30*f,0,0),cape2=(16+24*f,0,0),skirtB=(20+30*f,0,0))
+    c.action('stab3',{0:rd,.07:xx(1.05,0),.12:xx(.5,.8),.17:xx(-.12,1),.27:xx(-.16,1),.44:base})
+    fl=lambda z:B(hips=(16,0,z),spine=(14,0,10),chest=(8,0,8),head=(-14,0,6),hips_at=(0,0,-.24),thighL=(-66,0,22),shinL=(84,0,0),thighR=(20,0,-26),shinR=(58,0,0),uarmR=(-78,0,-74),farmR=(-10,0,0),weapon=(80,0,0),uarmL=(-78,0,84),farmL=(-10,0,0),handL=(80,0,0),cape1=(62,0,-20),cape2=(34,0,-26),tail2=(56,0,-20),skirtB=(58,0,0),skirtF=(-50,0,0))
+    c.action('flurry',{0:fl(0),.06:fl(90),.12:fl(180),.18:fl(270),.24:fl(360)})
+    tk=lambda k:B(hips=(6,0,-34+70*k),spine=(8,0,-10+20*k),chest=(4,0,-10+22*k),head=(-8,0,40-84*k),hips_at=(0,0,-.14),uarmL=(-86,0,86-110*k),farmL=(-70+62*k,0,0),handL=(60,0,0),uarmR=(20,24,-10),farmR=(-50,0,0),thighL=(-40,0,8),shinL=(44,0,0),thighR=(22,0,-12),shinR=(24,0,0),cape1=(30,0,-10*k),cape2=(26,0,-20*k),skirtB=(26,0,0))
+    c.action('toss',{0:tk(0),.09:tk(-.12),.17:tk(.8),.26:tk(1.05),.46:base})
+    # wand: a flick from the shoulder, and a two-beat conductor's stroke
+    wd=lambda arm,yaw,b_,w,l:B(hips=(2,0,b_*.5),spine=(4,0,b_*.4),chest=(2,0,b_*.4),head=(-6,0,-b_*1.1),uarmR=(arm,0,yaw),farmR=(-22,0,0),weapon=(w,0,0),uarmL=(-20-l*20,-26,0),farmL=(-40-l*30,0,0),hips_at=(0,0,-.07),thighL=(-26,0,10),shinL=(30,0,0),thighR=(14,0,-10),shinR=(18,0,0),cape1=(16,0,-b_*.3),cape2=(16,0,-b_*.5),skirtB=(14,0,0))
+    c.action('zap1',{0:wd(-128,-40,-26,0,1),.07:wd(-140,-46,-30,-10,1),.14:wd(-84,-14,14,70,0),.24:wd(-80,-10,16,74,0),.44:base})
+    c.action('zap2',{0:wd(-70,58,30,40,1),.07:wd(-74,68,34,30,1),.14:wd(-86,-24,-12,72,0),.24:wd(-84,-30,-16,74,0),.44:base})
+    c.action('chant',{0:wd(-120,-10,0,10,2),.12:wd(-168,0,0,0,3),.3:{**wd(-170,6,0,0,3),'hips@':(0,0,-.03)},.38:wd(-70,-8,6,76,2),.56:wd(-66,-8,6,78,2),.76:base})
+    # sword: standing behind the blade, waiting for the first blow
+    gd=B(hips=(4,0,-30),spine=(8,0,-10),chest=(6,0,-8),head=(-6,0,44),hips_at=(0,0,-.2),uarmR=(-62,0,34),farmR=(-74,0,0),weapon=(-26,0,40),uarmL=(-66,0,-24),farmL=(-70,0,0),thighL=(-58,0,18),shinL=(68,0,0),thighR=(18,0,-22),shinR=(50,0,0),cape1=(20,0,0),cape2=(20,0,0),skirtB=(20,0,0))
+    c.action('guard',{0:base,.1:gd,1.4:{**gd,'hips@':(0,0,-.22),'cape2':(28,0,6)}})
 if __name__=='__main__':
     fresh(); c=build().finish(); anims(c); a=sys.argv[1:]
     if 'prev' in a:

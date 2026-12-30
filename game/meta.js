@@ -1,5 +1,6 @@
 // Everything that lasts between raids: levels, talents, skill upgrades, supplies, bounties, difficulty and omens.
 import {AREAS} from './world.js';
+import {CLASSES,fresh} from './arts.js';
 export const TIERS=[{name:'Normal',k:1,gold:1,xp:1,elite:1,text:'The marsh as it is.'},{name:'Restless',k:1.85,gold:1.8,xp:1.6,elite:2,text:'Tougher enemies, more bronze, and better finds.'},{name:'Dreadful',k:2.9,gold:3,xp:2.5,elite:4,text:'The dead at their worst. Bring your best gear.'}];
 export const MATS={bronze:{name:'Bronze',text:'Broken bells, melted down. Pays for nearly everything.'},iron:{name:'Bog iron',text:'Tempers weapons and armor. Champions and every raid drop some.'},shard:{name:'Bell shard',text:'A piece of a great bell. Bosses drop them, and they make skills stronger.'}};
 // ----- levels -----
@@ -14,12 +15,7 @@ export const TALENTS=[
   {id:'loud',name:'Loud call',max:5,d:n=>`Allies are ${n*12}% stronger`},{id:'echo',name:'Long echo',max:3,d:n=>`Souls stay ${n*1.5} seconds longer`},{id:'light',name:'Light grave',max:3,d:n=>`Each raise costs ${n} less Grave`},{id:'rope',name:'Sixth rope',max:2,d:n=>`Lead ${n} more ${n>1?'allies':'ally'}`}]},
  {id:'body',name:'Body',text:'Stay standing for longer.',L:[
   {id:'blood',name:'Thick blood',max:5,d:n=>`+${n*8} health`},{id:'skin',name:'Bog leather',max:3,d:n=>`Take ${n*4}% less damage`},{id:'warm',name:'Warm hands',max:3,d:n=>`Souls heal ${n} more`},{id:'breath',name:'Catch your breath',max:3,d:n=>`Heal ${n*6} more at each bell`}]}];
-// ----- skills: levels 1 to 5 -----
-export const SKILLUP=[
- {id:'crescent',name:'Crescent',text:'A cutting wave that passes through everyone in line.',l3:'Throws three waves in a fan',l5:'Waves fly twice as far'},
- {id:'leap',name:'Grave Leap',text:'Jump onto the thickest group and throw it into the air.',l3:'Leaves burning ground behind',l5:'A second shock follows the first'},
- {id:'cyclone',name:'Cyclone',text:'Spin, pull enemies in, and take half damage.',l3:'Spins for 0.8 seconds longer',l5:'Draws in every soul nearby'},
- {id:'toll',name:'Last Toll',text:'Drop a ghost bell on everything around you.',l3:'Heals 30 health',l5:'Starts the next Fury meter at 35%'}];
+// ----- skills: levels 1 to 5 (the trees are in arts.js) -----
 export const skillCost=l=>({bronze:90*l,shard:l}),temperCost=l=>({bronze:60*(l+1),iron:l+1}),MAXT=8;
 // ----- supplies -----
 export const SUPPLY={
@@ -53,9 +49,14 @@ export const BOUNTY=[
  {id:'hard',s:'hardWins',n:1,t:'Win a Restless or Dreadful raid',g:160,shard:2},{id:'crowd',s:'crowd',max:true,n:5,t:'Lead 5 allies at once',g:90}];
 export const PAR={stilt:240,causeway:270,crag:290,works:290,reeds:300,chapel:320};
 export const STARS=[a=>'Clear the area',a=>`Finish within ${Math.floor(PAR[a.id]/60)} min ${PAR[a.id]%60?PAR[a.id]%60+' s':''}`,a=>'Finish with half your health or more'];
-export const EXTRA={v:3,xp:0,level:1,tal:{},sk:[1,1,1,1],iron:0,shard:0,sup:{tonic:2,jar:2,brandy:0,salt:0},belt:['tonic','jar'],stars:{},tier:{},best:{},bounty:[],omen:null,name:'Maren Toll',tot:{raids:0,wins:0,kills:0,raised:0,absorbed:0,bosses:0,elites:0,best:0,time:0,falls:0},night:0,at:'tower'};
+export const EXTRA={v:4,xp:0,level:1,tal:{},art:{},iron:0,shard:0,sup:{tonic:2,jar:2,brandy:0,salt:0},belt:['tonic','jar'],stars:{},tier:{},best:{},bounty:[],omen:null,name:'Maren Toll',tot:{raids:0,wins:0,kills:0,raised:0,absorbed:0,bosses:0,elites:0,best:0,time:0,falls:0},night:0,at:'tower'};
 // bring an older save up to date: give credit for areas already cleared
-export function upgrade(s){const old=!(s.v>=2),q={...structuredClone(EXTRA),...s,v:3};if(s.v!==3){q.best={};q.gear??={};q.gid??=1}q.tot={...EXTRA.tot,...q.tot};q.sup={...EXTRA.sup,...q.sup};
+export function upgrade(s){const old=!(s.v>=2),q={...structuredClone(EXTRA),...s,v:4};if(!(s.v>=3)){q.best={};q.gear??={};q.gid??=1}
+ for(const c in CLASSES)q.art[c]??=fresh(c);
+ if(s.sk){['crescent','leap','cyclone','toll'].forEach((k,i)=>q.art.pole.l[k]=s.sk[i]||1);delete q.sk}
+ // the plain weapon of every type is there from the start
+ if(s.v&&s.v<4){const N=['verger','fenscythe','nails','reedbow','wickwand'].filter(k=>!q.own.includes(k));q.own.push(...N);q.fresh=[...(q.fresh||[]),...N];q.told=1}
+q.tot={...EXTRA.tot,...q.tot};q.sup={...EXTRA.sup,...q.sup};
  if(old)for(const a of AREAS)if(q.clear[a.id]){q.stars[a.id]=1;q.tier[a.id]=q.hard?.[a.id]?2:1;gain(q,130);q.iron+=2;q.shard+=1}
  refill(q);return q}
 export function gain(q,xp){q.xp+=xp;let up=0;while(q.level<MAXL&&q.xp>=need(q.level)){q.xp-=need(q.level);q.level++;up++}return up}

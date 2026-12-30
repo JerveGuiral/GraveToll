@@ -122,7 +122,81 @@ def sackhood(c):
     c.add(*spike((0,.02,1.84),(.01,.05,1.93),(.05,.13,1.97),.06,1,7,6),hexc(0x9c7c4c),F,sub=0,smooth=False)
     c.add(*loft([((math.cos(a)*.108,.012+math.sin(a)*.125,1.475),(.014,.014)) for a in[2*math.pi*i/18 for i in range(19)]],6,ref=V((0,0,1))),ROPE,F,sub=0,smooth=False)
     for i in range(9): a=R(200+140*i/8); c.add(*spike((math.cos(a)*.105,.012+math.sin(a)*.12,1.47),(math.cos(a)*.14,.012+math.sin(a)*.16,1.43),(math.cos(a)*.15,.012+math.sin(a)*.17,1.36-.03*(i%2)),.012,.5),hexc(0xd8b058),F,sub=0,smooth=False)
-ITEMS={**{k:(f,'weapon') for k,f in dict(staff=staff,glaive=glaive,spade=spade_,hook=hook,maul=maul,tithe=tithe,tollham=tollham,anchor=anchor,pick=pick,scythe=scythe).items()},**{k:(f,'head') for k,f in dict(eelbone=eelbone,crown=crown,visor=visor,ramskull=ramskull,sackhood=sackhood).items()},**{k:(f,'uarmR') for k,f in dict(bogiron=bogiron,waxhide=waxhide,gravepl=gravepl).items()}}
+# ---- the lighter kinds: swords, a scythe, paired daggers, bows and wands ----
+def grip(c,a,b,r,col,wrap=BRZ,g=(gx,gz),B=W):
+    x,z=g; c.add(*lathe([(r*.8,a),(r,a+.012),(r*.92,(a+b)/2),(r,b-.012),(r*.8,b)],(x,0,z),(0,-1,0),9),col,B,sub=0)
+    for i in range(5): y=a+(b-a)*(i+.7)/5.4; c.add(*lathe([(r*.8,-.008),(r*1.13,-.004),(r*1.13,.004),(r*.8,.008)],(x,-y,z),(0,-1,0.12*(i%2*2-1)),9),wrap,B,sub=0,smooth=False)
+def verger(c): # a tall sword for keeping order in a chapel: bell-shaped pommel, rope guard, blood groove
+    grip(c,-.3,.12,.02,LEATHD,BRZD); c.add(*lathe([(.012,-.0),(.03,.01),(.036,.03),(.03,.055),(.046,.085),(.048,.095),(.0,.1)],(gx,.3,gz),(0,1,0),12),BRZ,W,sub=0)
+    for s in(1,-1):
+        c.add(*loft([((gx,-.14+.0,gz),(.026,.026)),((gx,-.15,gz+s*.1),(.02,.022)),((gx,-.19,gz+s*.19),(.016,.018)),((gx,-.27,gz+s*.235),(.02,.02)),((gx,-.31,gz+s*.24),(.004,.004))],7,ref=V((1,0,0))),BRZ,W,sub=0,smooth=False); c.add(*ell((gx,-.2,gz+s*.2),(.026,.03,.026),7,5),BRZD,W,sub=0)
+    out=[(.16,.062),(.24,.07),(.3,.056),(.9,.05),(1.32,.042),(1.5,.0),(1.32,-.042),(.9,-.05),(.3,-.056),(.24,-.07),(.16,-.062)]
+    flat(c,out,.013,lambda p:mix(hexc(0x3a4450),hexc(0x8c9cac),K(-p.y,.2,1.4)),hexc(0xf6fbff),.5); zig(c,[(.24,0),(.5,.004),(.8,-.004),(1.08,.0)],.0065,hexc(0x7fd0ff),.0145)
+    flat(c,[(.12,.05),(.21,.03),(.21,-.03),(.12,-.05)],.022,BRZD,BRZ,.8)
+def fenscythe(c): # bent shaft, one long hooked blade in cold iron, rags and a small bell
+    P=[(-.86,-.1),(-.4,-.02),(0,0),(.45,-.02),(.85,.05),(1.12,.16)]
+    c.add(*loft([((gx,-y,gz+z),(.0185,.0185)) for y,z in P],8,ref=V((1,0,0))),WOODD,W,sub=0); bands(c,(-.12,.1),.025,ROPE)
+    c.add(*boxm((gx,-1.12,gz+.16),(.06,.1,.12),(20,0,0)),IROND,W,sub=0,smooth=False)
+    N=18; out=[]; inn=[]
+    for i in range(N): t=i/(N-1); a=.12+2.0*t; r=.74+.04*t; w=.17*(1-t)**.8+.004; out.append((.42+r*math.cos(a),.1+r*math.sin(a)*1.18)); inn.append((.42+(r-w)*math.cos(a),.1+(r-w)*math.sin(a)*1.18))
+    flat(c,out+inn[::-1],.013,lambda p:mix(hexc(0x1c222c),hexc(0x586878),K(p.z,gz,gz+.8)),hexc(0xd6f4ff),.88)
+    for i in range(3): c.add(*spike((gx,-(1.17-.0*i),gz+.2-.02*i),(gx,-1.26-.03*i,gz+.12-.05*i),(gx,-1.36-.02*i,gz-.0-.08*i),.022,.5),IRON,W,sub=0,smooth=False)
+    zig(c,[(1.1,.3),(1.06,.46),(1.0,.58),(.9,.7)],.007,hexc(0x9ff0ff),.0145)
+    c.add(*lathe([(.0,0),(.014,.004),(.02,.03),(.034,.055),(.036,.062)],(gx,-.9,gz+.02),(0,0,-1),9),BRZ,W,sub=0)
+    for i in range(4): c.add(*spike((gx,-.98+.05*i,gz+.05),(gx+.01,-.96+.05*i,gz-.07),(gx+.03,-.93+.05*i,gz-.2-.05*(i%2)),.018,.3),CRIMD,W,sub=0,smooth=False)
+def pair(f): # the same piece for either hand
+    def go(k,B):
+        def h(c):
+            global gx,gz; o=(gx,gz)
+            if k<0: gx=.379
+            globals()['W']=B; f(c); gx,gz=o; globals()['W']=['weapon']
+        return h
+    return go(1,['weapon']),go(-1,['handL'])
+def nails_(c): # square iron coffin nails, as long as a forearm
+    grip(c,-.12,.1,.019,CRIMD,LEATHD,(gx,gz),W); c.add(*lathe([(.0,0),(.05,.006),(.055,.022),(.03,.036),(.018,.04)],(gx,.16,gz),(0,-1,0),8),IRON,W,sub=0,smooth=False)
+    c.add(*boxm((gx,-.115,gz),(.055,.03,.13)),RUSTD,W,sub=0,smooth=False)
+    flat(c,[(.12,.045),(.3,.052),(.5,.036),(.74,.0),(.5,-.036),(.3,-.052),(.12,-.045)],.02,lambda p:mix(hexc(0x30343c),hexc(0x868e98),K(-p.y,.1,.7)),hexc(0xffe6e2),.42); zig(c,[(.18,0),(.34,.004),(.5,0)],.006,hexc(0xff4a3a),.022)
+def fangs_(c): # curved like the jaw they came from
+    grip(c,-.12,.1,.019,hexc(0x1f3c40),hexc(0x57c4b4),(gx,gz),W); c.add(*ell((gx,.14,gz),(.026,.03,.026),8,6),BONE,W,sub=0)
+    out=[];inn=[];N=12
+    for i in range(N): t=i/(N-1); y=.1+.62*t; z=.2*t**1.9; w=.062*(1-t)**.65+.003; out.append((y,z+w*.6)); inn.append((y+.02*t,z-w))
+    flat(c,out+inn[::-1],.017,lambda p:mix(hexc(0x9a8a62),hexc(0xeee4c6),K(-p.y,.1,.6)),hexc(0xfffff4),.72); zig(c,[(.16,0),(.32,.02),(.46,.07)],.006,hexc(0x3affd8),.019)
+    for i in range(4): c.add(*spike((gx,-.2-.1*i,gz-.045+.03*i*i*.3),(gx,-.23-.1*i,gz-.085+.03*i*i*.3),(gx,-.27-.1*i,gz-.1+.03*i*i*.3),.012,.6),BONED,W,sub=0,smooth=False)
+nails,nailsL=pair(nails_); fangs,fangsL=pair(fangs_)
+def bow_(c,span,curl,face,edge,th=.02,w0=.05):
+    """limbs run forward and back from the hand; the string is on the upper side, so a raised arm holds it upright"""
+    T=[]
+    for s in(1,-1):
+        out=[];inn=[];N=14
+        for i in range(N): t=i/(N-1); y=s*(.07+span*t); z=-.03-.13*math.sin(t*2.3)+curl*max(0,t-.62)**1.4*-1.6+.36*t*t; w=w0*(1-t)**.55+.012; out.append((y,z-w*.55)); inn.append((y,z+w*.45))
+        flat(c,(out+inn[::-1])[::s],th,face,edge,.78); T.append((y,z))
+    c.add(*loft([((gx,-T[0][0],gz+T[0][1]),(.0055,.0055)),((gx,-T[1][0],gz+T[1][1]),(.0055,.0055))],5),hexc(0xf2ead2),W,sub=0,glow=True); return T
+def turned(c): # half a turn about the limbs, which puts the string behind the hand
+    for ob,B in c.parts:
+        if B!=W: continue
+        for v in ob.data.vertices: v.co.x=2*gx-v.co.x; v.co.z=2*gz-v.co.z
+def reedbow(c):
+    grip(c,-.09,.09,.024,LEATH,BRZD); T=bow_(c,.78,1,lambda p:mix(hexc(0x3a2616),hexc(0x8a5c30),K(abs(p.y),0,.8)),hexc(0xd8a45c))
+    for y in(-.42,-.2,.2,.42): z=-.03-.13*math.sin((abs(y)-.07)/.78*2.3)+.36*((abs(y)-.07)/.78)**2; c.add(*boxm((gx,-y,gz+z),(.052,.03,.06)),ROPE if abs(y)>.3 else BRZ,W,sub=0,smooth=False)
+    for s in(1,-1): c.add(*spike((gx,-s*T[0][0]*.98,gz+T[0][1]),(gx,-s*(T[0][0]+.05),gz+T[0][1]+.02),(gx,-s*(T[0][0]+.1),gz+T[0][1]-.05),.022,.8),BRZ,W,sub=0,smooth=False)
+    turned(c)
+def ribbow(c): # two ribs of something that did not stay buried
+    grip(c,-.1,.1,.028,CRIMD,BONE); T=bow_(c,.92,1.6,lambda p:mix(hexc(0x8c7c58),hexc(0xe8dcba),K(abs(p.y),0,.8)),hexc(0xfff8e4),.026,.075)
+    for s in(1,-1):
+        for i in range(3): t=.18+.2*i; y=s*(.07+.92*t); z=-.03-.13*math.sin(t*2.3)+.36*t*t; c.add(*spike((gx,-y,gz+z-.02),(gx,-y-s*-.02,gz+z-.1),(gx,-y+s*.05,gz+z-.19+.03*i),.026,.7),BONED,W,sub=0,smooth=False)
+        zig(c,[(s*(.07+.92*t),-.045-.13*math.sin(t*2.3)+.36*t*t) for t in(.1,.22,.34,.46,.58)],.008,hexc(0xb070ff),.0285)
+    c.add(*ell((gx,0,gz-.075),(.034,.05,.04),10,7),hexc(0xb070ff),W,sub=0,glow=True); turned(c)
+def wickwand(c): # a crooked root with a flame that will not go out
+    P=[(-.2,0),(0,0),(.22,.015),(.42,-.01),(.58,.03),(.7,.02)]; c.add(*loft([((gx,-y,gz+z),(.026-.012*i/5,.026-.012*i/5)) for i,(y,z) in enumerate(P)],8,ref=V((1,0,0))),lambda p:mix(WOODD,WOOD,.5+.5*math.sin(p.y*46+p.z*30)),W,sub=0); bands(c,(-.12,-.02,.08),.032,BRZ)
+    for i in range(5): a=2*math.pi*i/5; c.add(*spike((gx+math.cos(a)*.012,-.66,gz+.02+math.sin(a)*.012),(gx+math.cos(a)*.11,-.8,gz+.02+math.sin(a)*.11),(gx+math.cos(a)*.035,-1.0,gz+.02+math.sin(a)*.035),.024,.8),WOODD,W,sub=0,smooth=False)
+    c.add(*spike((gx,-.72,gz+.02),(gx,-.84,gz+.02),(gx,-1.04,gz+.02),.115,1,9,8),lambda p:mix(EMBERL,EMBER,K(-p.y,.78,1.0)),W,sub=0,glow=True); c.add(*lathe([(.02,0),(.05,.01),(.055,.03),(.02,.045)],(gx,-.64,gz+.02),(0,-1,0),10),WAX,W,sub=0)
+def choirwand(c): # a silver tuning fork holding a caught voice
+    grip(c,-.2,.14,.024,hexc(0x2b2446),hexc(0xc8d4e8)); c.add(*ell((gx,.23,gz),(.034,.04,.034),8,6),hexc(0xa56bff),W,sub=0,glow=True); SI=lambda p:mix(hexc(0x5c6880),hexc(0xdce8f8),K(-p.y,.1,1.0))
+    c.add(*lathe([(.02,.14),(.036,.17),(.018,.22),(.018,.44),(.034,.48),(.016,.52)],(gx,0,gz),(0,-1,0),10),SI,W,sub=0)
+    for s in(1,-1): c.add(*loft([((gx,-.5,gz),(.02,.02)),((gx,-.56,gz+s*.11),(.02,.02)),((gx,-.72,gz+s*.16),(.019,.02)),((gx,-.96,gz+s*.13),(.016,.018)),((gx,-1.12,gz+s*.17),(.004,.004))],8,ref=V((1,0,0))),SI,W,sub=0,smooth=False); c.add(*spike((gx,-.62,gz+s*.15),(gx,-.6,gz+s*.22),(gx,-.52,gz+s*.3),.02,.6),SI,W,sub=0,smooth=False)
+    c.add(*ell((gx,-.78,gz),(.075,.085,.075),12,9),lambda p:mix(hexc(0xf2e4ff),hexc(0xa56bff),K((p-V((gx,-.78,gz))).length,.0,.085)),W,sub=0,glow=True)
+    c.add(*loft([((gx+math.cos(a)*.115,-.78+math.sin(a)*.03,gz+math.sin(a)*.115),(.007,.007)) for a in[2*math.pi*i/20 for i in range(21)]],5),hexc(0xffd68a),W,sub=0,smooth=False)
+ITEMS={**{k:(f,'weapon') for k,f in dict(staff=staff,glaive=glaive,spade=spade_,hook=hook,maul=maul,tithe=tithe,tollham=tollham,anchor=anchor,pick=pick,scythe=scythe,verger=verger,fenscythe=fenscythe,nails=nails,fangs=fangs,reedbow=reedbow,ribbow=ribbow,wickwand=wickwand,choirwand=choirwand).items()},**{k:(f,'head') for k,f in dict(eelbone=eelbone,crown=crown,visor=visor,ramskull=ramskull,sackhood=sackhood).items()},**{k:(f,'uarmR') for k,f in dict(bogiron=bogiron,waxhide=waxhide,gravepl=gravepl).items()},**dict(nailsL=(nailsL,'handL'),fangsL=(fangsL,'handL'))}
 def dump(c,bone):
     me=c.ob.data; mw=c.ob.matrix_world; col=me.color_attributes['Col'].data; me.calc_loop_triangles(); cn=me.corner_normals; key={}; P=[];N=[];C=[];I=[]
     enc=lambda x:int(round(255*max(0,min(1,(1.055*x**(1/2.4)-.055) if x>.0031308 else 12.92*x))))
@@ -139,6 +213,6 @@ if __name__=='__main__':
         if only and k not in only: continue
         fresh(); random.seed(5); c=blank(k); f(c); c.finish(); out[k]=dump(c,bone)
         if 'prev' in sys.argv:
-            z=1.05 if bone=='weapon' else 1.85 if bone=='head' else 1.62
-            preview(c,f'/tmp/g_{k}',((-3.2,-.55,1.2),) if bone=='weapon' else ((-.5,-1.3,z+.1),),None,0,(420,260) if bone=='weapon' else (260,260),z,45 if bone=='weapon' else 60)
+            z=1.05 if bone in('weapon','handL') else 1.85 if bone=='head' else 1.62
+            preview(c,f'/tmp/g_{k}',((-3.2,-.55,1.2),) if bone in('weapon','handL') else ((-.5,-1.3,z+.1),),None,0,(420,260) if bone in('weapon','handL') else (260,260),z,45 if bone in('weapon','handL') else 60)
     json.dump(out,open('/tmp/gear_'+('_'.join(only) or 'all')+'.json','w')); print({k:v['tris'] for k,v in out.items()})

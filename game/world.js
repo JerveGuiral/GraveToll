@@ -4,13 +4,13 @@ export const AREAS=[
  {id:'stilt',name:'Stiltmere',kind:'Village',x:11.2,y:60.0,theme:'stilt',lv:1,mob:{drowned:4,netter:2},sp:['reedback','netter'],boss:'thatch',
   text:'A fishing village on wooden legs. Its bell cracked first, and the lake gave everyone back.',first:['bogiron'],pool:['eelbone','eeltooth'],props:[9,5]},
  {id:'causeway',name:'Drowned Causeway',kind:'Sea road',x:34.5,y:37.6,theme:'causeway',lv:1.2,mob:{tidedead:3,crawler:4},sp:['moorman'],boss:'ferryman',
-  text:'The only road across the deep fen, between islands full of wrecks. The Ferryman still collects a fare from everyone who uses it.',first:['hook','coin'],pool:['tide','anchor'],props:[6,5]},
+  text:'The only road across the deep fen, between islands full of wrecks. The Ferryman still collects a fare from everyone who uses it.',first:['hook','coin'],pool:['fangs','tide','anchor'],props:[6,5]},
  {id:'crag',name:'Bellfounder’s Crag',kind:'Mountain',x:16.2,y:29,theme:'crag',lv:1.3,mob:{frozen:4,cragram:3},sp:['quarrier'],boss:'hask',
   text:'The mountain where the great bells were cast. The founders are still at work, and nobody has told them to stop.',first:['pick'],pool:['ramskull','frostcloak'],props:[8,4]},
  {id:'works',name:'Lamp-oil Works',kind:'Foundry',x:55.5,y:57.9,theme:'works',lv:1.4,mob:{cinder:3,wick:3,stoker:2},sp:['stoker'],boss:'wickmother',
-  text:'Vats of burning oil and nobody left to tend them. Every jar here explodes, so choose where you stand.',first:['maul','crown'],pool:['waxhide','ember','wickstub'],props:[4,11]},
+  text:'Vats of burning oil and nobody left to tend them. Every jar here explodes, so choose where you stand.',first:['maul','crown'],pool:['choirwand','waxhide','ember','wickstub'],props:[4,11]},
  {id:'reeds',name:'Whispering Reeds',kind:'Farmland',x:69.3,y:34.1,theme:'reeds',lv:1.65,mob:{strawman:4,fenhound:3},sp:['fenhound','strawman'],boss:'tithe',
-  text:'Paths cut through reeds taller than a house. Some of the scarecrows move. Two brothers once gathered the tithe here, and they still do.',first:['tithe','shroud'],pool:['salt','scythe','sackhood'],props:[8,5]},
+  text:'Paths cut through reeds taller than a house. Some of the scarecrows move. Two brothers once gathered the tithe here, and they still do.',first:['tithe','shroud'],pool:['ribbow','salt','scythe','sackhood'],props:[8,5]},
  {id:'chapel',name:'Sunken Chapel',kind:'Dungeon',x:88.8,y:56.8,theme:'chapel',lv:1.9,mob:{choir:4,mourner:2,pallbearer:1},sp:['pallbearer','mourner'],boss:'crail',
   text:'Crypts and corridors under the first bell. Sexton Crail buried the whole marsh from here, and now guards what is left of it.',first:['spade','visor'],pool:['gravepl'],hard:['tollham'],props:[10,4]}];
 export const LINKS=[['stilt','causeway'],['causeway','crag'],['causeway','works'],['works','reeds'],['reeds','chapel']];
@@ -28,12 +28,20 @@ export const ITEMS={
  glaive:{slot:'weapon',name:'Bell-bronze Glaive',dmg:10,rate:1,reach:0,perk:'skills',text:'Skills deal 15% more damage.',lore:'Cast by Maren from the first broken bell.'},
  hook:{slot:'weapon',name:"Ferryman's Hook",dmg:9.5,rate:1.05,reach:.8,perk:'pull',text:'Long reach. Hits drag enemies toward you.',lore:'It has pulled more people under than out.'},
  maul:{slot:'weapon',name:'Wickmaul',dmg:13,rate:.86,reach:.1,perk:'burn',text:'Hits set enemies on fire.',lore:'The lamp inside has never gone out.'},
- tithe:{slot:'weapon',name:'Tithe Blade',dmg:9,rate:1.38,reach:-.1,perk:'leech',text:'Very fast. Each kill heals 1 health.',lore:'One tenth of everything, taken at the neck.'},
+ tithe:{slot:'weapon',cls:'sword',name:'Tithe Blade',dmg:9,rate:1.38,reach:-.1,perk:'leech',text:'Very fast. Each kill heals 1 health.',lore:'One tenth of everything, taken at the neck.'},
+ verger:{slot:'weapon',cls:'sword',name:"Verger's Sword",dmg:10,rate:1.1,reach:0,text:'Even and quick. Easy to learn.',lore:'Carried in front of every funeral, and drawn at two of them.'},
+ fenscythe:{slot:'weapon',cls:'scythe',name:'Fen Scythe',dmg:10.5,rate:.95,reach:.5,text:'Slow, with the widest cut of all.',lore:'It was bent by the river, and it never needed sharpening after that.'},
+ nails:{slot:'weapon',cls:'dagger',name:'Coffin Nails',dmg:8,rate:1.05,reach:0,crit:.06,text:'A pair. 6% chance to hit twice as hard.',lore:'Pulled out from the inside.'},
+ fangs:{slot:'weapon',cls:'dagger',name:'Eel Fangs',dmg:9.5,rate:1.12,reach:.1,perk:'leech',text:'A pair. Each kill heals 1 health.',lore:'The eel is still looking for them.'},
+ reedbow:{slot:'weapon',cls:'bow',name:'Reed Bow',dmg:9.5,rate:1,reach:0,text:'Shoots from far away. Arrows pass through one foe.',lore:'The string is braided hair. Nobody asked whose.'},
+ ribbow:{slot:'weapon',cls:'bow',name:'Rib Bow',dmg:12,rate:1.06,reach:0,perk:'pull',text:'Shoots from far away. Hits drag enemies toward you.',lore:'Two ribs from something too big for any grave.'},
+ wickwand:{slot:'weapon',cls:'wand',name:'Wick Wand',dmg:9.5,rate:1,reach:0,perk:'burn',text:'Bolts find their own way and set enemies on fire.',lore:'Odile lit it once. It has been burning since.'},
+ choirwand:{slot:'weapon',cls:'wand',name:'Choir Wand',dmg:11.5,rate:1.08,reach:0,perk:'skills',text:'Skills deal 15% more damage.',lore:'Strike it, and forty voices answer.'},
  spade:{slot:'weapon',name:"Sexton's Spade",dmg:16,rate:.78,reach:.3,perk:'launch',text:'Slow and heavy. Every third and fourth hit throws enemies.',lore:'It dug four hundred graves, all of them by hand.'},
  tollham:{slot:'weapon',name:'Tollhammer',dmg:19,rate:.7,reach:.1,perk:'quake',text:'The last hit of a combo rings the ground around you.',lore:'A whole bell on a pole. Subtlety was never the plan.'},
  anchor:{slot:'weapon',name:'Wreck Anchor',dmg:17,rate:.74,reach:.4,perk:'quake',text:'Slow. The last hit of a combo shakes the ground around you.',lore:'It held a ship in place for a hundred years, long after the ship was gone.'},
  pick:{slot:'weapon',name:"Quarryman's Pick",dmg:12.5,rate:.95,reach:0,perk:'launch',text:'Every third and fourth hit throws enemies.',lore:'It broke the stone that the first bell was cast in.'},
- scythe:{slot:'weapon',name:'Harvest Scythe',dmg:10.5,rate:1.12,reach:.7,perk:'leech',text:'Wide and quick. Each kill heals 1 health.',lore:'The last harvest was not grain.'},
+ scythe:{slot:'weapon',cls:'scythe',name:'Harvest Scythe',dmg:10.5,rate:1.12,reach:.7,perk:'leech',text:'Wide and quick. Each kill heals 1 health.',lore:'The last harvest was not grain.'},
  tollmask:{slot:'mask',name:"Ringer's Mask",text:'Fury fills 15% faster.',fury:1.15,lore:'Every apprentice of the Toll wears one, to keep the bronze dust out.'},
  eelbone:{slot:'mask',name:'Eelbone Jaw',text:'Swing 12% faster.',rate:1.12,lore:'Stiltmere children wore these to scare the lake.'},
  crown:{slot:'mask',name:'Candle Crown',text:'Skills recharge 20% faster.',cd:.8,lore:'The wax is always warm.'},
@@ -53,7 +61,7 @@ export const ITEMS={
  coin:{slot:'charm',name:"Dead Man's Fare",text:'Once in each raid, survive a killing blow with 40 health.',perk:'revive',shape:'coin',lore:'Paid in advance.'},
  wickstub:{slot:'charm',name:'Wick Stub',text:'Fury fills 30% faster.',fury:1.3,shape:'candle',lore:'Burns at both ends if you let it.'},
  salt:{slot:'charm',name:'Salt Pouch',text:'Souls heal 3 more health.',soul:3,shape:'pouch',lore:'The marsh hates salt. The dead do not mind it.'}};
-export const START={gear:{},gid:1,own:['glaive','tollmask','ringplate','crimson'],eq:{weapon:'glaive',mask:'tollmask',plate:'ringplate',mantle:'crimson',charm:null},lv:{},bronze:0,clear:{},hard:{},seen:{}};
+export const START={gear:{},gid:1,own:['glaive','verger','fenscythe','nails','reedbow','wickwand','tollmask','ringplate','crimson'],eq:{weapon:'glaive',mask:'tollmask',plate:'ringplate',mantle:'crimson',charm:null},lv:{},bronze:0,clear:{},hard:{},seen:{}};
 // ---------- story ---------- lines are [speaker, words]
 export const PROLOGUE=[
  ['bells','In the Sallow Fens, water covers everything sooner or later, even graves. So every village kept a bronze bell. It rang at dusk, and the drowned lay still to listen.'],
