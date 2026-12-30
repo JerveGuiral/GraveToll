@@ -25,7 +25,7 @@ export const SUPPLY={
  salt:{name:'Burial salt',text:'Lowers Grave by 40 and keeps your allies.',cost:50}};
 export const CARRY=3;
 // ----- keepsakes: one from each boss, always active -----
-export const KEEP={stilt:{name:"Weaver's knot",text:'+6 health',hp:6,lore:'The last thing Old Thatch tied.'},causeway:{name:"Noll's lantern",text:'Dash returns 6% sooner',dash:.94,lore:'It still points to the nearest shore.'},works:{name:'Odile’s wick',text:'Fury fills 8% faster',fury:1.08,lore:'She kept it lit for two people.'},crag:{name:'Hask’s tongs',text:'+8 health',hp:8,lore:'Still too hot to hold for long.'},reeds:{name:'The tithe purse',text:'+10% bronze from raids',gold:1.1,lore:'Lighter than it looks. They spent it all on scales.'},chapel:{name:'Crail’s glove',text:'+6% damage',dmg:1.06,lore:'Worn through at the palm.'}};
+export const KEEP={stilt:{name:"Weaver's knot",text:'+6 health',hp:6,lore:'The last thing Old Thatch tied.'},causeway:{name:"Noll's lantern",text:'Dash returns 6% sooner',dash:.94,lore:'It still points to the nearest shore.'},works:{name:'Odile’s wick',text:'Fury fills 8% faster',fury:1.08,lore:'She kept it lit for two people.'},crag:{name:'Hask’s tongs',text:'+8 health',hp:8,lore:'Still too hot to hold for long.'},reeds:{name:'The tithe purse',text:'+10% bronze from raids',gold:1.1,lore:'Lighter than it looks. They spent it all on scales.'},chapel:{name:'Crail’s glove',text:'+6% damage',dmg:1.06,lore:'Worn through at the palm.'},pale:{name:'The level pan',text:'+10 health',hp:10,lore:'Empty, and finally honest.'},moth:{name:'The first cocoon',text:'Dash returns 6% sooner',dash:.94,lore:'It opened by itself, at night. Whatever was in it left through the window.'},red:{name:'Harrow’s spoon',text:'+7% damage',dmg:1.07,lore:'Licked clean.'}};
 // ----- omens: one marked area, new after every raid -----
 export const OMENS={
  blood:{name:'Blood moon',text:'Two more champions walk here. Double bronze.',elite:2,gold:2,c:'#ff5a4a'},
@@ -47,7 +47,7 @@ export const BOUNTY=[
  {id:'combo',s:'best',max:true,n:40,t:'Land a 40-hit combo',g:90},{id:'air',s:'air',n:40,t:'Throw 40 enemies into the air',g:80},
  {id:'alone',s:'alone',n:1,t:'Win a raid without raising anyone',g:130,shard:1},{id:'chest',s:'opened',n:8,t:'Open 8 chests',g:90,iron:2},{id:'three',s:'wins',n:3,t:'Win 3 raids',g:120,iron:3},
  {id:'hard',s:'hardWins',n:1,t:'Win a Restless or Dreadful raid',g:160,shard:2},{id:'crowd',s:'crowd',max:true,n:5,t:'Lead 5 allies at once',g:90}];
-export const PAR={stilt:240,causeway:270,crag:290,works:290,reeds:300,chapel:320};
+export const PAR={stilt:240,causeway:270,crag:290,works:290,reeds:300,chapel:320,pale:320,moth:320,red:340};
 export const STARS=[a=>'Clear the area',a=>`Finish within ${Math.floor(PAR[a.id]/60)} min ${PAR[a.id]%60?PAR[a.id]%60+' s':''}`,a=>'Finish with half your health or more'];
 export const EXTRA={v:4,xp:0,level:1,tal:{},art:{},iron:0,shard:0,sup:{tonic:2,jar:2,brandy:0,salt:0},belt:['tonic','jar'],stars:{},tier:{},best:{},bounty:[],omen:null,name:'Maren Toll',tot:{raids:0,wins:0,kills:0,raised:0,absorbed:0,bosses:0,elites:0,best:0,time:0,falls:0},night:0,at:'tower'};
 // bring an older save up to date: give credit for areas already cleared

@@ -12,15 +12,27 @@ export const AREAS=[
  {id:'reeds',name:'Whispering Reeds',kind:'Farmland',x:69.3,y:34.1,theme:'reeds',lv:1.65,mob:{strawman:4,fenhound:3},sp:['fenhound','strawman'],boss:'tithe',
   text:'Paths cut through reeds taller than a house. Some of the scarecrows move. Two brothers once gathered the tithe here, and they still do.',first:['tithe','shroud'],pool:['ribbow','salt','scythe','sackhood'],props:[8,5]},
  {id:'chapel',name:'Sunken Chapel',kind:'Dungeon',x:88.8,y:56.8,theme:'chapel',lv:1.9,mob:{choir:4,mourner:2,pallbearer:1},sp:['pallbearer','mourner'],boss:'crail',
-  text:'Crypts and corridors under the first bell. Sexton Crail buried the whole marsh from here, and now guards what is left of it.',first:['spade','visor'],pool:['gravepl'],hard:['tollham'],props:[10,4]}];
-export const LINKS=[['stilt','causeway'],['causeway','crag'],['causeway','works'],['works','reeds'],['reeds','chapel']];
+  text:'Crypts and corridors under the first bell. Sexton Crail buried the whole marsh from here, and now guards what is left of it.',first:['spade','visor'],pool:['gravepl'],hard:['tollham'],props:[10,4]},
+ // ----- the northern road: a second map, opened by the chapel -----
+ {id:'pale',region:1,name:'The Saltpale',kind:'Salt desert',x:19.5,y:66.3,theme:'pale',lv:2.1,mob:{brine:4,saltmaw:2},sp:['bearer','saltmaw'],boss:'vael',
+  text:'A dead sea, dried white. Every caravan that ever crossed it is still out there, walking north, and all of them stop at the scales.',first:['saltedge'],pool:['sunmask','dune','falseweight'],props:[6,6]},
+ {id:'moth',region:1,name:'Mothwood',kind:'Mushroom forest',x:52.2,y:47.3,theme:'moth',lv:2.35,mob:{sporeling:4,gravemoth:3},sp:['rootback','gravemoth'],boss:'ysmay',
+  text:'A forest with no leaves and no wind, lit from below. The dead come here to sleep, and they do not wake up as people.',first:['shears'],pool:['mothwand','mothcloak','mothlamp'],props:[6,5]},
+ {id:'red',region:1,name:'Redgate',kind:'Butchers’ city',x:83.3,y:61.8,theme:'red',lv:2.42,mob:{hookling:4,redhound:2},sp:['flenser','redhound'],boss:'harrow',
+  text:'The city of Lord Harrow, who was owed a tenth of everything. Its gutters are still running, and dinner has not stopped for a hundred years.',first:['cleaver'],pool:['gorehook','sinewbow','butcherpl'],hard:['muzzle'],props:[7,8]}];
+export const LINKS=[['stilt','causeway'],['causeway','crag'],['causeway','works'],['works','reeds'],['reeds','chapel'],['chapel','pale'],['pale','moth'],['moth','red']];
+// each region is its own map. need: the area that opens it. x, y: where the road comes in from the last one
+export const REGIONS=[{name:'Sallow Fens',img:'map.webp'},{name:'Northern Road',img:'map2.webp',need:'chapel'}];
 export const BOSSES={
  thatch:{name:'Old Thatch',title:'Keeper of the Stiltmere gate',k:'reedback',size:1.75,hp:1150,dmg:13,speed:2.1,rad:.75,moves:['slam','charge','sweep'],tint:0x6a5a20},
  ferryman:{name:'The Ferryman',title:'Noll, who takes every fare',glb:'ferryman',size:1.55,hp:2200,dmg:16,speed:2.5,rad:.7,moves:['sweep','hook','rings','slam','call'],pal:[0x7dffe0,0xc8fff4,0x2f8f86]},
  hask:{name:'Hask, the Quarrymaster',title:'Who forged the five hammers',k:'quarrier',size:1.95,hp:2300,dmg:17,speed:2.2,rad:.85,moves:['slam','lob','sweep','charge','rings'],tint:0x2a4a6a,lob:'rock',pal:[0x9fd8ff,0xe8f6ff,0x3f6a9a]},
  wickmother:{name:'The Wickmother',title:'Odile, who lit the way',glb:'wickmother',size:1.5,hp:2400,dmg:17,speed:1.8,rad:1.05,moves:['lob','slam','sweep','firering','call'],pal:[0xff7a2a,0xffc46a,0xffe9b0]},
  tithe:{name:'The Tithe Brothers',title:'Two hands, one purse',k:'drowned',pair:true,size:1.7,hp:1700,dmg:18,speed:3.1,rad:.6,moves:['slam','charge','sweep','charge'],tint:0x3a1a4a},
- crail:{name:'Sexton Crail',title:'Who cracked the bells',glb:'crail',size:1.6,hp:3200,dmg:17,speed:2.2,rad:1,moves:['slam','sweep','graves','charge','toll'],phases:true,pal:[0xff7a2a,0xffc46a,0x8a9098]}};
+ crail:{name:'Sexton Crail',title:'Who cracked the bells',glb:'crail',size:1.6,hp:3200,dmg:17,speed:2.2,rad:1,moves:['slam','sweep','graves','charge','toll'],phases:true,pal:[0xff7a2a,0xffc46a,0x8a9098]},
+ vael:{name:'The Assayer',title:'Vael, who weighs the dead',glb:'vael',size:1.55,hp:3500,dmg:18,speed:1.9,rad:.95,moves:['spikes','slam','call','spikes','sweep','rings'],pal:[0x66f0e2,0xf6eee6,0xe0b0a0]},
+ ysmay:{name:'Mother Ysmay',title:'Midwife of the Mothwood',glb:'ysmay',size:1.5,hp:3700,dmg:18,speed:2.4,rad:.9,moves:['charge','dust','beat','lob','charge','sweep','call'],lob:'cocoon',wings:true,pal:[0x8affcf,0xff6ab0,0xf0d8b0]},
+ harrow:{name:'Lord Harrow',title:'Who is owed a tenth',glb:'harrow',size:1.6,hp:4700,dmg:20,speed:1.7,rad:1.25,moves:['slam','hook','drains','bite','sweep','toll','call'],phases:true,pal:[0xff3a28,0xffb070,0x8a1420]}};
 export const SLOTS=[['weapon','Weapon'],['mask','Mask'],['plate','Armor'],['mantle','Cloak'],['charm','Charm']];
 // weapon: dmg is damage per hit, rate is swing speed, reach is added range
 export const ITEMS={
@@ -42,25 +54,38 @@ export const ITEMS={
  anchor:{slot:'weapon',name:'Wreck Anchor',dmg:17,rate:.74,reach:.4,perk:'quake',text:'Slow. The last hit of a combo shakes the ground around you.',lore:'It held a ship in place for a hundred years, long after the ship was gone.'},
  pick:{slot:'weapon',name:"Quarryman's Pick",dmg:12.5,rate:.95,reach:0,perk:'launch',text:'Every third and fourth hit throws enemies.',lore:'It broke the stone that the first bell was cast in.'},
  scythe:{slot:'weapon',cls:'scythe',name:'Harvest Scythe',dmg:10.5,rate:1.12,reach:.7,perk:'leech',text:'Wide and quick. Each kill heals 1 health.',lore:'The last harvest was not grain.'},
+ saltedge:{slot:'weapon',cls:'sword',name:'Saltglass Sword',dmg:11.5,rate:1.16,reach:.1,perk:'launch',text:'Every third and fourth hit throws enemies.',lore:'It grew this way. Somebody only had to add the handle.'},
+ shears:{slot:'weapon',cls:'dagger',name:"Midwife's Shears",dmg:10.5,rate:1.14,reach:.1,crit:.12,text:'A pair. 12% chance to hit twice as hard.',lore:'For cutting cords, silk, and whatever else holds you here.'},
+ mothwand:{slot:'weapon',cls:'wand',name:'Cocoon Wand',dmg:12.5,rate:1.1,reach:0,perk:'pull',text:'Bolts find their own way and drag enemies toward you.',lore:'Hold it to your ear. Something is turning over in its sleep.'},
+ cleaver:{slot:'weapon',name:"Harrow's Cleaver",dmg:21,rate:.7,reach:.2,perk:'leech',text:'Slow and heavy. Each kill heals 1 health.',lore:'It was made to cut a tenth. Nobody ever checked the size.'},
+ gorehook:{slot:'weapon',cls:'scythe',name:'Gutter Scythe',dmg:12.5,rate:1,reach:.7,perk:'pull',text:'Very wide. Hits drag enemies toward you.',lore:'It kept the drains of Redgate clear, and they were never clear for long.'},
+ sinewbow:{slot:'weapon',cls:'bow',name:'Sinew Bow',dmg:13.5,rate:1.04,reach:0,perk:'burn',text:'Shoots from far away. Arrows set enemies on fire.',lore:'Strung with the only thing Redgate never ran out of.'},
  tollmask:{slot:'mask',name:"Ringer's Mask",text:'Fury fills 15% faster.',fury:1.15,lore:'Every apprentice of the Toll wears one, to keep the bronze dust out.'},
  eelbone:{slot:'mask',name:'Eelbone Jaw',text:'Swing 12% faster.',rate:1.12,lore:'Stiltmere children wore these to scare the lake.'},
  crown:{slot:'mask',name:'Candle Crown',text:'Skills recharge 20% faster.',cd:.8,lore:'The wax is always warm.'},
  visor:{slot:'mask',name:'Gravewarden Visor',text:'Take 15% less damage.',armor:.85,lore:'Horned, so the dead know whom to ask.'},
  ramskull:{slot:'mask',name:'Ram Skull',text:'Take 8% less damage. Dash recharges 15% faster.',armor:.92,dash:.85,lore:'The mountain rams never learned to go around things.'},
  sackhood:{slot:'mask',name:'Scarecrow Hood',text:'10% of hits deal double damage.',crit:.1,lore:'Crows leave you alone. So does everyone else.'},
+ sunmask:{slot:'mask',name:'Sun Mask',text:'Take 10% less damage. Fury fills 10% faster.',armor:.9,fury:1.1,lore:'Caravan guides wore it so the desert would think they were already dead.'},
+ muzzle:{slot:'mask',name:'Hound Muzzle',text:'Swing 8% faster. 6% of hits deal double damage.',rate:1.08,crit:.06,lore:'It was taken off the only hound that ever left Redgate.'},
  ringplate:{slot:'plate',name:"Ringer's Plate",hp:10,text:'+10 health.',lore:'Dented where the bell rope swung back.'},
  bogiron:{slot:'plate',name:'Bogiron Harness',hp:30,text:'+30 health.',lore:'Iron pulled from the mud, still smelling of it.'},
  waxhide:{slot:'plate',name:'Waxhide',hp:15,perk:'thorns',text:'+15 health. Anyone who hits you catches fire.',lore:'Dipped nine times, once for each candle.'},
  gravepl:{slot:'plate',name:'Headstone Plate',hp:20,armor:.88,text:'+20 health and 12% less damage taken.',lore:'The name on the stone has been scratched out.'},
+ butcherpl:{slot:'plate',name:"Flenser's Harness",hp:36,armor:.93,text:'+36 health and 7% less damage taken.',lore:'The hooks are for the customers.'},
  crimson:{slot:'mantle',name:'Crimson Mantle',text:'Move 6% faster.',speed:1.06,color:0x8f1420,lore:'The color of the Toll house, so the living can find you.'},
  tide:{slot:'mantle',name:'Tidecloak',text:'Dash recharges 40% faster.',dash:.6,color:0x1f6f70,lore:'Never quite dry.'},
  ember:{slot:'mantle',name:'Embertrail',text:'Your dash leaves fire behind it.',perk:'trail',color:0xb8501a,lore:'Its hem has been burning since the works closed.'},
  shroud:{slot:'mantle',name:'Pale Shroud',text:'Raising an ally adds 7 Grave instead of 10.',grave:7,color:0xb9b4a8,lore:'Cut for someone your size.'},
  frostcloak:{slot:'mantle',name:'Founder’s Coat',text:'+15 health. Move 3% faster.',hp:15,speed:1.03,color:0x3a5a86,lore:'Lined with goat hair, and still white with frost.'},
+ dune:{slot:'mantle',name:'Caravan Wrap',text:'Move 9% faster. +8 health.',speed:1.09,hp:8,color:0xb08a5c,lore:'Nine yards of cloth, and sand in all of it.'},
+ mothcloak:{slot:'mantle',name:'Moth Mantle',text:'Dash recharges 25% faster. Move 4% faster.',dash:.75,speed:1.04,color:0x7a3a6e,lore:'It leans toward the light when you are not looking.'},
  eeltooth:{slot:'charm',name:'Eel Tooth',text:'12% of hits deal double damage.',crit:.12,shape:'tooth',lore:'Sharper than it was yesterday.'},
  coin:{slot:'charm',name:"Dead Man's Fare",text:'Once in each raid, survive a killing blow with 40 health.',perk:'revive',shape:'coin',lore:'Paid in advance.'},
  wickstub:{slot:'charm',name:'Wick Stub',text:'Fury fills 30% faster.',fury:1.3,shape:'candle',lore:'Burns at both ends if you let it.'},
- salt:{slot:'charm',name:'Salt Pouch',text:'Souls heal 3 more health.',soul:3,shape:'pouch',lore:'The marsh hates salt. The dead do not mind it.'}};
+ salt:{slot:'charm',name:'Salt Pouch',text:'Souls heal 3 more health.',soul:3,shape:'pouch',lore:'The marsh hates salt. The dead do not mind it.'},
+ falseweight:{slot:'charm',name:'False Weight',text:'Hit 8% harder. Skills recharge 8% faster.',might:1.08,cd:.92,shape:'weight',lore:'Marked ten. Weighs nine. A whole desert paid for the difference.'},
+ mothlamp:{slot:'charm',name:'Egg Lantern',text:'Souls heal 4 more health. Fury fills 10% faster.',soul:4,fury:1.1,shape:'lamp',lore:'They only glow while they are happy.'}};
 export const START={gear:{},gid:1,own:['glaive','verger','fenscythe','nails','reedbow','wickwand','tollmask','ringplate','crimson'],eq:{weapon:'glaive',mask:'tollmask',plate:'ringplate',mantle:'crimson',charm:null},lv:{},bronze:0,clear:{},hard:{},seen:{}};
 // ---------- story ---------- lines are [speaker, words]
 export const PROLOGUE=[
@@ -87,7 +112,17 @@ export const STORY={
  chapel:{pre:[['Handbell','He buried all of them himself, you know. Four hundred, after the fever. Nobody helped him.'],['Maren','And then he dug them all up again.'],['Handbell','He was looking for me.']],
   boss:[['Sexton Crail','Turn back, ringer. Not every grave is empty yet. She is in one of them. She has to be.'],['Maren','Crail. Stop digging and listen.'],['Sexton Crail','I broke the bells so I would never have to listen again!']],
   mid:[['Handbell','Papa. It is loud in there. Take the bell off.'],['Sexton Crail','That voice... No. No, you are a trick of the bronze!']],
-  post:[['Sexton Crail','Wren? You sound just the same.'],['Handbell','You can put the spade down now, Papa. I am not in the ground.'],['Sexton Crail','Then ring for me. Just once. I am so tired.'],['','Maren rings the handbell. Across the Reedmarsh, for the first time since the longest night, the dead lie still.'],['Maren','One bell mended. Four to go.'],['Handbell','Maren... do you hear that? Far to the north, a bell is ringing. And nobody is left up there to ring it.']]}};
+  post:[['Sexton Crail','Wren? You sound just the same.'],['Handbell','You can put the spade down now, Papa. I am not in the ground.'],['Sexton Crail','Then ring for me. Just once. I am so tired.'],['','Maren rings the handbell. Across the Reedmarsh, for the first time since the longest night, the dead lie still.'],['Maren','One bell mended. Four to go.'],['Handbell','Maren... do you hear that? Far to the north, a bell is ringing. And nobody is left up there to ring it.']]},
+ pale:{pre:[['Wren','Listen. That bell is not telling them to sleep. It is telling them to march.'],['Maren','Who would want the dead to walk?'],['Wren','I do not know. But they all went this way. Look at the footprints, Maren. There must be thousands.']],
+  boss:[['The Assayer','Step up. Every road north goes over my scales.'],['Maren','What do you weigh out here?'],['The Assayer','What they owe. A full life is heavy. Yours is hardly started.']],
+  post:[['The Assayer','How strange. With nothing in the pans, they are level.'],['Maren','Who did you weigh them for?'],['The Assayer','For the lord at Redgate. He takes a tenth. I never asked what of.'],['','The second bell is dug out of the salt. When it rings, the caravans stop walking, and the wind covers them.'],['Wren','Redgate. The brothers were collecting for a lord who died before they were born.'],['Maren','Two mended. Three to go.']]},
+ moth:{pre:[['Wren','It is warm in there. Forests are not supposed to be warm.'],['Maren','The tracks go in, and none of them come out.'],['Wren','Something comes out. Look up.']],
+  boss:[['Mother Ysmay','Hush now. They are sleeping. They all came to me so tired.'],['Maren','You are changing them into something else.'],['Mother Ysmay','I am a midwife, child. I only help things to be born.']],
+  post:[['Mother Ysmay','Did they hatch? Did any of them fly?'],['Maren','All of them. You can rest.'],['Wren','Was that true?'],['Maren','It will be, once the bell is ringing.'],['','The third bell was hanging in the roots. When it rings, every light in the Mothwood goes out, gently, one after another.'],['Wren','Three mended. Now the only road left goes to Redgate. I can already smell it.']]},
+ red:{pre:[['Wren','He has been dead for a hundred years, and the whole city is still cooking for him.'],['Maren','Cooking what?'],['Wren','Please do not look in the pots.']],
+  boss:[['Lord Harrow','A bell-ringer! I have never had one of those. Which tenth of you is the sweetest?'],['Maren','You are the one ringing the northern bell.'],['Lord Harrow','I rang it for dinner. And look! The whole country came.']],
+  mid:[['Lord Harrow','I ate the harvest. I ate the tax men. I ate my own name. Why am I still hungry?'],['Wren','Because you are dead. Nobody can fill you up now.'],['Lord Harrow','Then I will have all ten tenths!']],
+  post:[['Lord Harrow','Is there nothing left? Not even a crumb?'],['Maren','There is one thing. Be quiet, and listen.'],['','The northern bell rings again, slowly this time. All along the road the dead stop marching, sit down, and close their eyes.'],['Wren','Four mended. One to go.'],['Maren','The last one is ours.'],['Wren','It is still hanging in the Toll house. Right where you were late.'],['Maren','Then let us not be late again.']]}};
 export const JOURNAL=[
  ['toll','The Toll house','seen:prologue','Ringers have kept the five great bells of the Sallow Fens for three hundred years. An apprentice learns the ropes, the bronze and the names of the dead, in that order. Maren had only reached the ropes.'],
  ['souls','Souls and the Grave','seen:prologue','A soul lingers for a few breaths after the body falls. Absorb it and you borrow its warmth. Raise it and it fights for you, but part of you goes into the ground to hold its place. Ringers call that debt the Grave.'],
@@ -101,4 +136,11 @@ export const JOURNAL=[
  ['tithe','The Tithe Brothers','clear:reeds','They collected for a lord who died before they were born. Nobody had told them to stop, and they never asked.'],
  ['straw','The Stookmen','clear:reeds','Farmers stuffed the empty clothes of the drowned to scare the crows. On the longest night the clothes remembered who used to wear them.'],
  ['crail','Sexton Crail','clear:chapel','He buried four hundred people alone, and the four hundred and first was his own child. He wore the broken chapel bell so that he would never hear another one.'],
- ['wren','Wren','clear:chapel','A soul with no body goes to the nearest thing that rings. On the longest night, that was an apprentice’s handbell. Wren has been awake inside it ever since.']];
+ ['wren','Wren','clear:chapel','A soul with no body goes to the nearest thing that rings. On the longest night, that was an apprentice’s handbell. Wren has been awake inside it ever since.'],
+ ['march','The northern bell','clear:chapel','Five great bells were cast in the south, and three of them were sent up the northern road as gifts. When the hammers fell, four bells went silent. The one at Redgate only cracked. A cracked bell still rings, but it says something else.'],
+ ['brine','The Saltbound','clear:pale','Traders and their servants, dried where they fell. The salt goes on growing after they stop. In the oldest of them there is not much left except the salt.'],
+ ['vael','Vael, the Assayer','clear:pale','Vael weighed grain for Redgate, then bread, then rings, then people. There was a false weight in the left pan all along. Vael knew. It was the only kindness on offer: everyone came out one tenth lighter than they should have.'],
+ ['ysmay','Mother Ysmay','clear:moth','Ysmay delivered half of the north, and when the fever came she buried them too. In the Mothwood she found something that could be born out of the dead, and she could not make herself stop.'],
+ ['spores','What grows on the dead','clear:moth','Sporelings do not hate you. They have forgotten what a person is. Do not stand where one of them has burst, and do not breathe in.'],
+ ['harrow','Lord Harrow','clear:red','He was owed a tenth, so he took it: grain, cattle, sons. In the famine year there was only one kind of meat left in Redgate. He died at the table, and he did not get up from it.'],
+ ['redgate','The drains of Redgate','clear:red','The city was built on a slope so that it could be washed every night. The gutters all meet under the throne. That is where the northern bell was hanging, and it was not clean.']];

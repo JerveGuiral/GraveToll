@@ -40,10 +40,17 @@ def shape(who,t,bark):
     if who=='younger': return tail(mix((drv(deep(say(t,'am_puck:.5+bm_fable:.5',1.08),1.2),1.8),0,1)),1.,.22,3800)
     if who=='crail':
         x=deep(say(t,'bm_george:.45+am_onyx:.55',.9),-3.8); b=pk(reson(x,196,30)+reson(x,294,34)*.8+reson(x,466,40)*.6+reson(x,740,40)*.4); return tail(mix((drv(x,2.),0,1),(sub(x),0,.45),(b,0,.32)),2.2,.36,3000)
-WHO={'Maren':'maren','Handbell':'wren','The Ferryman':'ferryman','Hask':'hask','The Wickmother':'wickmother','Elder Brother':'elder','Younger Brother':'younger','Sexton Crail':'crail','':'narr'}
-BOSS={'stilt':['thatch'],'causeway':['ferryman'],'crag':['hask'],'works':['wickmother'],'reeds':['elder','younger'],'chapel':['crail']}
-tab={}
+    if who=='vael':
+        x=deep(say(t,'bm_daniel:.6+bm_fable:.4',.84),-2.2); r=bp(ns(len(x)/SR+.01)[:len(x)],3000,9500)*np.convolve(np.abs(x),np.ones(1200)/1200,'same'); return tail(mix((drv(x,1.3),0,1),(pk(r),0,.2),(pk(reson(x,1240,40)+reson(x,1870,50)*.7),0,.16)),1.9,.3,4600)
+    if who=='ysmay':
+        x=deep(say(t,'bf_emma:.45+bf_isabella:.55',.82),1.1); n2=len(x); q=np.arange(n2)/SR; fl=1-.35*(.5+.5*np.sin(2*np.pi*(17+3*np.sin(2*np.pi*.7*q))*q))**2; return tail(mix((x,0,.85),(pk(hp(x,900)*fl),0,.38),(deep(x,7)[:n2],.035,.2),(deep(x,-5)[:n2],.02,.16)),1.8,.34,5200)
+    if who=='harrow':
+        x=deep(say(t,'bm_lewis:.5+am_fenrir:.5',.96),-5.4); w=wet(len(x)/SR,int(len(x)/SR*16),200,1100); w=w[:len(x)]; w=np.pad(w,(0,len(x)-len(w)))*np.convolve(np.abs(x)/np.abs(x).max(),np.ones(2500)/2500,'same'); return tail(mix((drv(x,2.4),0,1),(sub(x),0,.6),(pk(w),0,.2)),1.3,.26,3400)
+WHO={'Wren':'wren','The Assayer':'vael','Mother Ysmay':'ysmay','Lord Harrow':'harrow','Maren':'maren','Handbell':'wren','The Ferryman':'ferryman','Hask':'hask','The Wickmother':'wickmother','Elder Brother':'elder','Younger Brother':'younger','Sexton Crail':'crail','':'narr'}
+BOSS={'stilt':['thatch'],'causeway':['ferryman'],'crag':['hask'],'works':['wickmother'],'reeds':['elder','younger'],'chapel':['crail'],'pale':['vael'],'moth':['ysmay'],'red':['harrow']}
+only=sys.argv[1:]; tab=json.load(open('/tmp/au/out/voice.json')) if only else {}
 for area,st in STORY.items():
+    if only and area not in only: continue
     L=[(f'{sec}{i}',WHO[w],t.replace('’',"'")) for sec,ls in st.items() for i,(w,t) in enumerate(ls) if t.strip('.')]
     for b in BOSS[area]: L+=[(f'{b}-{k}{i}',b,t) for k,ts in BARK[b].items() for i,t in enumerate(ts)]
     pos=.4; parts=[np.zeros(int(.4*SR))]; parts[0][int(.1*SR)]=.95; parts[0][int(.1*SR)+1]=-.95; T_={}

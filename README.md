@@ -4,11 +4,11 @@ A dark 3D hack-and-slash for phones, played in landscape. The village bells have
 
 Six weapon types (polearm, sword, scythe, daggers, bow and wand), each with its own attacks and its own skill tree. You learn skills with points from leveling and choose three to carry, next to a finisher.
 
-Six places to explore, 17 kinds of enemies, boss fights with spoken lines, an endless night, random gear, chests, levels, talents, and original music.
+Two maps with nine places to explore, 26 kinds of enemies, boss fights with spoken lines, an endless night, random gear, chests, levels, talents, and original music.
 
 ## Play it on Android
 
-1. On your phone, open [`app/Gravetoll-0.2.0.apk`](app/Gravetoll-0.2.0.apk) in Chrome and tap the download button.
+1. On your phone, open [`app/Gravetoll-0.3.0.apk`](app/Gravetoll-0.3.0.apk) in Chrome and tap the download button.
 2. Tap the downloaded file. If Android asks, allow installs from this source.
 3. Tap **Install**. It needs Android 8 or newer and works without internet.
 

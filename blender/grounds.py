@@ -45,6 +45,7 @@ def bellmark(b,x,y,s,z,col,w=.045): # the mark of the Toll House
     for q in((.95,1.0),(.62,.66)): torus(b,x,y,z,q[0]*s,w*s*.6,col,72,6)
     L=[(-.42,-.3),(-.32,-.18),(-.27,.05),(-.22,.26),(-.1,.37),(.1,.37),(.22,.26),(.27,.05),(.32,-.18),(.42,-.3),(-.42,-.3)]; path(b,[(x+u*s,y+v*s,z) for u,v in L],w*s*.7,col); path(b,[(x-.06*s,y+.3*s,z),(x+.04*s,y+.12*s,z),(x-.05*s,y,z),(x+.05*s,y-.28*s,z)],w*s*.5,col)
     for i in range(16): a=i/16*tau; path(b,[(x+cos(a)*.7*s,y+sin(a)*.7*s,z),(x+cos(a)*(.87 if i%2 else .82)*s,y+sin(a)*(.87 if i%2 else .82)*s,z)],w*s*.4,col)
+pick=lambda *a:random.choice(a[0] if len(a)==1 else a); smoothK=lambda q,x,y:1 if q<7 or nz((x*.4,y*.4,5))>-.28 else -1
 hot=B(); SUN=(3.2,(1,.96,.9),34,-30); SKY=((.75,.85,1),.75); ALPHA=0 # stilt and causeway leave the water out: the game draws it moving
 if BI=='stilt': # wet planks over black water
     pl,rope,misc=B(),B(),B(); y=-R
@@ -182,6 +183,78 @@ if BI=='tower': # cobbles under trodden snow
     bellmark(hot,0,0,2.4,.17,0xffb040,.02); bk=B(); bellmark(bk,0,0,2.4,.15,0x8a6a3a,.028); flush(bk,'inlay',mat('inlay',.35,.7))
     for i in range(12): a=i/12*tau+.13; light(cos(a)*14.6,sin(a)*14.6,1.6,0xffa040,60,.12)
     SUN=(2.5,(.9,.94,1),58,-52); SKY=((.72,.82,1),.55)
+if BI=='pale': # the weighing floor: rings of cut salt around a pair of scales
+    st,bo,br=B(),B(),B(); land(lambda x,y:-.04+fbm(x,y,.5,2)*.22+abs(sin((y*1.2+fbm(x,y,.3,4)*3)*2.2))*.04,lambda x,y,z:mix(mix(hx(0xd8a878),hx(0xa87850),fbm(x,y,.6,5)+.4),hx(0xf0e4d6),max(0,fbm(x,y,.9,8)*2)),shade('sand',.75,10,.12,.35),420)
+    for r0,r1,n,c0,c1 in((0,3.1,1,0xf4ece2,0xf4ece2),(3.2,4.6,18,0xe0c8b4,0xc0a08c),(4.7,7.0,20,0xf4ece2,0xd8c4b4),(7.1,7.9,40,0x8a6a5c,0x6a4c44),(8.0,10.6,26,0xf0e4d8,0xd4beac),(10.7,12.0,48,0xd8b4a0,0xb8907c)):
+        if n==1: poly(st,[(cos(i/48*tau)*r1,sin(i/48*tau)*r1) for i in range(48)],-.5,.12,hx(c0),.01); continue
+        for i in range(n):
+            a,b=i/n*tau+.03/r0,(i+1)/n*tau-.03/r0; m=(a+b)/2; q=(r0+r1)/2; k=smoothK(q,cos(m)*q,sin(m)*q)
+            if k<0: continue
+            poly(st,[(cos(a+(b-a)*t/5)*r1,sin(a+(b-a)*t/5)*r1) for t in range(6)]+[(cos(b-(b-a)*t/5)*r0,sin(b-(b-a)*t/5)*r0) for t in range(6)],-.5,.1+rn(-.05,.04),mix(hx(c0),hx(c1),rn(0,1)),.01)
+    bevel(flush(st,'st',shade('st',.5,3,.25,.6)),.05)
+    G=0x36d8d0; path(hot,[(0,-1.9,.15),(0,1.8,.15)],.07,G); path(hot,[(-2.0,1.25,.15),(-1,1.5,.15),(0,1.6,.15),(1,1.5,.15),(2.0,1.25,.15)],.06,G); path(hot,[(-.8,-1.95,.15),(.8,-1.95,.15)],.08,G)
+    for s in(-1,1): path(hot,[(s*2-.62,-.35,.15),(s*2,1.25,.15),(s*2+.62,-.35,.15)],.03,G); path(hot,[(s*2+cos(pi+i/10*pi)*.7,-.35+sin(pi+i/10*pi)*.5,.15) for i in range(11)]+[(s*2-.7,-.35,.15)],.05,G)
+    torus(hot,0,0,.14,2.75,.05,G,96)
+    for i in range(20): a=(i+.5)/20*tau; path(hot,[(cos(a)*5.3,sin(a)*5.3,.13),(cos(a)*6.4,sin(a)*6.4,.13)],.035,G) if i%2 else torus(hot,cos(a)*5.85,sin(a)*5.85,.13,.26,.035,G,20)
+    for i in range(46):
+        a,q=rn(0,tau),rn(6,15); x,y=cos(a)*q,sin(a)*q; g=rn(0,6); path(bo,[(x,y,.17),(x+.5*cos(g),y+.5*sin(g),.18)],.045,0xd8c8a8); [rockat(bo,x+u*cos(g),y+u*sin(g),.14,.075,0xe0d0b0) for u in(0,.5)]
+    for i in range(300): a,q=rn(0,tau),R*math.sqrt(rn(.3,1)); rockat(bo,cos(a)*q,sin(a)*q,.05,rn(.03,.12),pick((0xfff4ea,0xd8b8a4,0xb08868)))
+    flush(bo,'bone',mat('bone',.6)); SUN=(3.0,(1,.95,.86),52,-40); SKY=((.8,.88,1),.62)
+if BI=='moth': # a ring of old roots, with wings drawn in living thread
+    ro,ca,lf,my=B(),B(),B(),B(); f=lambda x,y:fbm(x,y,.45,2)*.35+fbm(x,y,2.2,6)*.07
+    land(f,lambda x,y,z:mix(mix(hx(0x3a2f38),hx(0x24202c),fbm(x,y,.9,3)+.5),hx(0x2a5046),max(0,min(1,(math.hypot(x,y)-9.5)/3+fbm(x,y,.6,8)))),shade('soil',.85,8,.25,.5),480)
+    for q in(3.1,8.9,9.5):
+        for s in range(3 if q>4 else 1): L=[]; [L.append((cos(i/70*tau)*(q+.3*sin(i*.7+s*2)),sin(i/70*tau)*(q+.3*sin(i*.7+s*2)),.12+.09*sin(i*.5+s*2.1))) for i in range(71)]; path(ro,L,.13 if q>4 else .09,pick((0x5a463e,0x43332f,0x6a5448)))
+    for i in range(34):
+        a=rn(0,tau); q=rn(9.6,14.5); x,y=cos(a)*q,sin(a)*q; g=a+rn(-1,1); L=[]
+        for k in range(18): L.append((x,y,f(x,y)+.05+.05*sin(k*.6))); x+=.3*cos(g); y+=.3*sin(g); g+=rn(-.3,.3)
+        [beam(ro,pick((0x4a3a34,0x5a463a)),L[k],L[k+1],.1*(1-k/20)) for k in range(17)]
+    def vein(b,x,y,g,w,n,col,lim): # threads that branch
+        S=[(x,y,g,w)]
+        while S:
+            x,y,g,w=S.pop(); L=[]
+            for k in range(n):
+                L.append((x,y,f(x,y)+.03)); x+=.13*cos(g); y+=.13*sin(g); g+=rn(-.34,.34)
+                if not lim(x,y): break
+            path(b,L,w,col)
+            if w>.014 and len(L)==n: S+=[(x,y,g+rn(.3,.7),w*.7),(x,y,g-rn(.3,.7),w*.7)]
+    for s in(-1,1): # two great wings, seen from above
+        for up,Kp,e in((1,((.35,.5),(1.5,3.0),(3.4,5.3),(5.6,6.3),(6.0,5.0),(5.1,3.4),(4.6,1.7),(3.0,.75),(1.4,.4),(.35,.3)),(3.9,4.0)),(0,((.35,-.1),(1.8,-.2),(3.6,-.5),(4.7,-1.6),(4.5,-3.1),(3.9,-4.4),(3.6,-6.0),(2.8,-5.0),(1.6,-4.3),(.8,-2.4),(.35,-.7)),(3.0,-2.6))):
+            Lr=[]
+            for i in range(len(Kp)-1):
+                p0,p1,p2,p3=Kp[max(0,i-1)],Kp[i],Kp[i+1],Kp[min(len(Kp)-1,i+2)]
+                for q in range(6): t=q/6; h=[.5*(2*p1[c]+(p2[c]-p0[c])*t+(2*p0[c]-5*p1[c]+4*p2[c]-p3[c])*t*t+(3*p1[c]-p0[c]-3*p2[c]+p3[c])*t**3) for c in(0,1)]; Lr.append((s*h[0],h[1],f(s*h[0],h[1])+.07))
+            Lr.append((s*Kp[-1][0],Kp[-1][1],f(0,0)+.07)); path(hot,Lr,.06,0x56e8b8); torus(hot,s*e[0],e[1],f(s*e[0],e[1])+.08,.8 if up else .62,.075,0xff5aa8,40); torus(hot,s*e[0],e[1],f(s*e[0],e[1])+.08,.42 if up else .3,.05,0xffc870,30)
+            for k in range(6,len(Lr)-6,5): x,y,_=Lr[k]; path(hot,[(s*.4,.4 if up else -.4,f(0,0)+.06)]+[(s*.4+(x-s*.4)*t,(.4 if up else -.4)+(y-(.4 if up else -.4))*t+.18*sin(t*pi),f(x*t,y*t)+.05) for t in(.25,.5,.75,.97)],.018,0x3ab894)
+        path(hot,[(s*.08,1.2,.2),(s*.5,2.0,.2),(s*.75,2.9,.2)],.035,0x56e8b8)
+    for k in range(9): torus(hot,0,1.1-k*.34,.16,.2-.012*k,.05,0x56e8b8,18)
+    for i in range(40): a=rn(0,tau); vein(my,cos(a)*rn(6,12),sin(a)*rn(6,12),a+rn(-1,1),.03,9,pick((0xa8a0b4,0x9ab8b0)),lambda x,y:math.hypot(x,y)>3.4)
+    for i in range(70):
+        a=rn(0,tau); q=rn(9.2,15); x,y=cos(a)*q,sin(a)*q; c=pick((0xc8508a,0x4ac0b0,0xd8a0c8,0x7a58b0))
+        for k in range(pick((3,5))): u,v=x+rn(-.35,.35),y+rn(-.35,.35); s=rn(.08,.24); ca.add(*ring(12,[(.2,-.6),(1,0),(.8,.45),(.3,.7)]),hx(c),M(u,v,f(u,v)+.18,rn(-.2,.2),rn(-.2,.2),0,s,s,s)); [rockat(ca,u+s*.5*cos(a_),v+s*.5*sin(a_),f(u,v)+.18+s*.55,s*.12,0xf0e8d8) for a_ in(1,3,5)]; rn(0,1)<.25 and cyl(hot,c,u,v,f(u,v)+.1,s*1.25,.02)
+    for i in range(900): a,q=rn(0,tau),R*math.sqrt(rn(0,1)); x,y=cos(a)*q,sin(a)*q; g=rn(0,tau); s=rn(.05,.12); u=lambda p,r:(x+p*s*cos(g)-r*s*sin(g),y+p*s*sin(g)+r*s*cos(g),f(x,y)+.04+rn(0,.05)); lf.add([u(-1,0),u(0,-.5),u(1,0),u(0,.5)],[(0,1,2,3),(3,2,1,0)],hx(pick((0x6a4a5a,0x7a5a44,0x4a3440))))
+    flush(ro,'root',shade('root',.7,9,.35,.4)); flush(ca,'cap',mat('cap',.35)); flush(lf,'leaf',mat('leaf',.75)); flush(my,'my',mat('my',.5)); SUN=(3.2,(.84,.94,1),44,-34); SKY=((.75,.85,1),.8)
+if BI=='red': # the killing floor: every slab slopes to the drain
+    st,ir,bo=B(),B(),B(); chn=lambda x,y:min([abs(math.hypot(x,y)-8.6)]+[abs(((math.atan2(y,x)-t-.05*sin(math.hypot(x,y))+pi)%tau)-pi)*math.hypot(x,y) for t in[i/8*tau+.2 for i in range(8)]]) if math.hypot(x,y)>2.6 else 9
+    land(lambda x,y:-.06+fbm(x,y,.5,4)*.1,lambda x,y,z:mix(hx(0x8a0a12),hx(0x40040a),fbm(x,y,1.1,3)+.5),shade('blood',.05,3,.3,.05),300)
+    for (cx,cy),p in voronoi(1.35,.2,.09,R-.2):
+        d=math.hypot(cx,cy)
+        if d<2.9 or chn(cx,cy)<.42: continue
+        c=mix(hx(0x7a6a68),hx(0x443840),rn(0,1)); poly(st,p,-.4,.1+rn(-.05,.04)+d*.006,mix(c,hx(0x7a1418),max(0,min(.8,.9-chn(cx,cy)*.55+nz((cx*.4,cy*.4,3))))),.05)
+    for i in range(20): a,b=i/20*tau+.01,(i+1)/20*tau-.01; poly(st,[(cos(a+(b-a)*t/3)*2.95,sin(a+(b-a)*t/3)*2.95) for t in range(4)]+[(cos(b-(b-a)*t/3)*2.25,sin(b-(b-a)*t/3)*2.25) for t in range(4)],-.4,.14,mix(hx(0x5a4c50),hx(0x3a3036),rn(0,1)),.02)
+    bevel(flush(st,'st',shade('st',.4,3,.45,.6)),.045); cyl(hot,0xd81018,0,0,.02,2.2,.02,n=48); IR=0x2a262c
+    for i in range(-5,6): h=math.sqrt(2.2**2-(i*.4)**2); box(ir,IR,i*.4,0,.08,.13,2*h,.14); 
+    for i in(-3,0,3): h=math.sqrt(2.2**2-(i*.5)**2); box(ir,IR,0,i*.5,.1,2*h,.16,.14)
+    torus(ir,0,0,.12,2.22,.13,0x3a343a,64); [torus(ir,cos(a)*5.6,sin(a)*5.6,.17,.42,.07,0x4a4048,28) for a in[i/4*tau+.6 for i in range(4)]]
+    for i in range(6): # dropped chains
+        a=rn(0,tau); q=rn(9.5,13); x,y=cos(a)*q,sin(a)*q; g=rn(0,tau)
+        for k in range(22): torus(ir,x,y,.18+.03*(k%2),.12,.035,0x5a4e54,12,5); x+=.2*cos(g); y+=.2*sin(g); g+=rn(-.35,.35)
+    for i in range(70):
+        a,q=rn(0,tau),rn(4,15); x,y=cos(a)*q,sin(a)*q; g=rn(0,6); path(bo,[(x,y,.2),(x+.5*cos(g),y+.5*sin(g),.2)],.042,0xc8b098); [rockat(bo,x+u*cos(g),y+u*sin(g),.17,.07,0xd0b8a0) for u in(0,.5)]
+    for i in range(14): a,q=rn(0,tau),rn(7,14); rockat(bo,cos(a)*q,sin(a)*q,.2,.2,0xd8c4a8)
+    for i in range(8): # letters of the debt, burning around the drain
+        a=(i+.5)/8*tau; c,s=cos(a),sin(a); [path(hot,[(c*(3.6+u)-s*v,s*(3.6+u)+c*v,.2) for u,v in L],.045,0xff2a20) for L in(((0,-.2),(0,.2)),((.0,0),(.7,0)),((.35,-.25 if i%2 else .0),(.6,.25)))]
+    flush(ir,'iron',mat('iron',.4,.6)); flush(bo,'bone',mat('bone',.6)); SUN=(3.1,(1,.86,.84),42,-34); SKY=((1,.78,.78),.7)
 hotM=mat('hot',.8,0,2.2); hotO=flush(hot,'hot',hotM) if hot.v else None; lavaO=None
 if BI=='works':
     m=bpy.data.materials.new('lava'); m.use_nodes=True; t=m.node_tree; p=t.nodes['Principled BSDF']; n=t.nodes.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value=1.5; n.inputs['Detail'].default_value=8; n.inputs['Distortion'].default_value=1.6; r=t.nodes.new('ShaderNodeValToRGB'); e=r.color_ramp; e.elements[0].position=.34; e.elements[0].color=(.05,.004,0,1); e.elements[1].position=.66; e.elements[1].color=(1,.62,.12,1); q=e.elements.new(.5); q.color=(.9,.13,.008,1); g=t.nodes.new('ShaderNodeNewGeometry'); L=t.links.new; L(g.outputs['Position'],n.inputs['Vector']); L(n.outputs[0],r.inputs[0]); L(r.outputs[0],p.inputs['Emission Color']); L(r.outputs[0],p.inputs['Base Color']); p.inputs['Emission Strength'].default_value=2.4; lavaO=link(bpy.data.meshes.new('lv'),m); me=lavaO.data; me.from_pydata(LAVA.v,[],LAVA.f)

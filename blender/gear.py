@@ -196,7 +196,56 @@ def choirwand(c): # a silver tuning fork holding a caught voice
     for s in(1,-1): c.add(*loft([((gx,-.5,gz),(.02,.02)),((gx,-.56,gz+s*.11),(.02,.02)),((gx,-.72,gz+s*.16),(.019,.02)),((gx,-.96,gz+s*.13),(.016,.018)),((gx,-1.12,gz+s*.17),(.004,.004))],8,ref=V((1,0,0))),SI,W,sub=0,smooth=False); c.add(*spike((gx,-.62,gz+s*.15),(gx,-.6,gz+s*.22),(gx,-.52,gz+s*.3),.02,.6),SI,W,sub=0,smooth=False)
     c.add(*ell((gx,-.78,gz),(.075,.085,.075),12,9),lambda p:mix(hexc(0xf2e4ff),hexc(0xa56bff),K((p-V((gx,-.78,gz))).length,.0,.085)),W,sub=0,glow=True)
     c.add(*loft([((gx+math.cos(a)*.115,-.78+math.sin(a)*.03,gz+math.sin(a)*.115),(.007,.007)) for a in[2*math.pi*i/20 for i in range(21)]],5),hexc(0xffd68a),W,sub=0,smooth=False)
-ITEMS={**{k:(f,'weapon') for k,f in dict(staff=staff,glaive=glaive,spade=spade_,hook=hook,maul=maul,tithe=tithe,tollham=tollham,anchor=anchor,pick=pick,scythe=scythe,verger=verger,fenscythe=fenscythe,nails=nails,fangs=fangs,reedbow=reedbow,ribbow=ribbow,wickwand=wickwand,choirwand=choirwand).items()},**{k:(f,'head') for k,f in dict(eelbone=eelbone,crown=crown,visor=visor,ramskull=ramskull,sackhood=sackhood).items()},**{k:(f,'uarmR') for k,f in dict(bogiron=bogiron,waxhide=waxhide,gravepl=gravepl).items()},**dict(nailsL=(nailsL,'handL'),fangsL=(fangsL,'handL'))}
+# ---- from the northern road ----
+def saltedge(c): # a blade grown from one crystal, held in caravan brass
+    grip(c,-.28,.1,.021,hexc(0x9a2f22),BRZ); c.add(*boxm((gx,.31,gz),(.05,.06,.06),(45,0,0)),hexc(0x66f0e2),W,sub=0,smooth=False,glow=True)
+    c.add(*loft([((gx+math.cos(a)*.03,-.14,gz+math.sin(a)*.13),(.016,.016)) for a in[2*math.pi*i/18 for i in range(19)]],6,ref=V((0,1,0))),BRZ,W,sub=0,smooth=False)
+    flat(c,[(.13,.05),(.3,.085),(.42,.06),(.7,.1),(.9,.07),(1.2,.085),(1.52,-.02),(1.22,-.06),(1.0,-.035),(.72,-.085),(.5,-.05),(.3,-.075),(.13,-.05)],.026,lambda p:mix(hexc(0xc08a80),hexc(0xfff2ec),K(-p.y,.1,1.2)),hexc(0xffffff),.35); zig(c,[(.22,0),(.5,.01),(.8,.0),(1.1,.01),(1.35,0)],.008,hexc(0x66f0e2),.02)
+    for y,z,l in((.2,.07,.2),(.24,-.07,.17),(.34,.06,.12)): c.add(*spike((gx,-y,gz+z*.6),(gx,-y-l*.4,gz+z*1.7),(gx,-y-l,gz+z*2.2),.028,.7,4,4),hexc(0xf6dcd4),W,sub=0,smooth=False)
+def shears_(c): # one half of a pair of midwife's shears in each hand
+    c.add(*loft([((gx,.13+.085*math.sin(a),gz+.075*math.cos(a)),(.014,.014)) for a in[2*math.pi*i/16 for i in range(17)]],6,ref=V((1,0,0))),hexc(0x5a4a6a),W,sub=0); grip(c,-.06,.12,.018,hexc(0x5a2a5e),hexc(0xe8dccc),(gx,gz),W)
+    flat(c,[(.12,.04),(.3,.075),(.62,.055),(.92,-.03),(.6,-.03),(.3,-.035),(.12,-.03)],.014,lambda p:mix(hexc(0x4a4658),hexc(0xb8b4cc),K(-p.y,.1,.8)),hexc(0xfff4ff),.72); zig(c,[(.2,.015),(.4,.022),(.62,.01)],.006,hexc(0xff6ab0),.0155); c.add(*lathe([(.03,-.02),(.03,.02),(.004,.024)],(gx,-.17,gz),(1,0,0),9),hexc(0xffd070),W,sub=0)
+shears,shearsL=pair(shears_)
+def mothwand(c): # a cocoon on a silver branch, and something inside it is nearly ready
+    P=[(-.22,.01),(0,0),(.25,-.015),(.48,.02),(.62,0)]; c.add(*loft([((gx,-y,gz+z),(.024-.002*i,.024-.002*i)) for i,(y,z) in enumerate(P)],8,ref=V((1,0,0))),lambda p:mix(hexc(0x3a2c40),hexc(0xa898b0),.5+.5*math.sin(p.y*40)),W,sub=0); bands(c,(-.12,.0,.12),.03,hexc(0xe8dccc))
+    c.add(*ell((gx,-.86,gz),(.085,.2,.085),12,10),lambda p:mix(hexc(0xeafff6),hexc(0x40c89a),.5+.5*math.sin(p.y*60)),W,sub=0,glow=True)
+    for i in range(6): a=2*math.pi*i/6; c.add(*loft([((gx+math.cos(a+t*1.6)*r,-y,gz+math.sin(a+t*1.6)*r),(.009,.009)) for t,(r,y) in enumerate(((.02,.62),(.085,.72),(.105,.86),(.08,1.0),(.012,1.1)))],5),hexc(0xe8dccc),W,sub=0)
+    for s in(1,-1): flat(c,[(.6,s*.02),(.7,s*.14),(.86,s*.32),(1.02,s*.36),(.98,s*.22),(.84,s*.1)][::s],.008,lambda p:mix(hexc(0x7a2a62),hexc(0xf0d8b0),K(abs(p.z-gz),.05,.25)),hexc(0xff8ac0),.8)
+def cleaver(c): # the carving knife of the house of Harrow
+    shaft(c,-.55,.45,.022,WOODD); bands(c,(-.5,-.3,-.1,.1,.4),.032,BRZ); c.add(*lathe([(.045,-.02),(.06,0),(.04,.05),(.0,.06)],(gx,.56,gz),(0,1,0),9),BRZ,W,sub=0)
+    flat(c,[(.42,.05),(.52,.12),(1.36,.15),(1.46,.06),(1.42,-.02),(1.46,-.18),(1.34,-.32),(1.0,-.36),(.66,-.3),(.54,-.12),(.42,-.05)],.026,lambda p:mix(hexc(0x7a1018),hexc(0x8c8c98),K(p.z,gz-.3,gz+.02)),hexc(0xffe8e0),.82)
+    for y in(.68,.92,1.16): c.add(*lathe([(.036,-.028),(.036,.028),(.002,.029)],(gx,-y,gz+.07),(1,0,0),9),INK,W,sub=0)
+    zig(c,[(.62,-.05),(.8,-.09),(1.0,-.05),(1.2,-.1),(1.34,-.06)],.008,hexc(0xff3a28),.0275)
+    for i in range(3): c.add(*spike((gx,-.44,gz+.03*i-.03),(gx+.02,-.4,gz-.1-.04*i),(gx+.03,-.34+.04*i,gz-.26-.05*i),.02,.4),CRIMD,W,sub=0,smooth=False)
+def gorehook(c): # a hook for the gutters, on a long pole
+    P=[(-.86,-.0),(0,0),(.7,.0),(1.05,.05)]; c.add(*loft([((gx,-y,gz+z),(.02,.02)) for y,z in P],8,ref=V((1,0,0))),hexc(0x3a2024),W,sub=0); bands(c,(-.84,-.14,.12,.6,.9),.028,IRON)
+    N=20; out=[]; inn=[]
+    for i in range(N): t=i/(N-1); a=-.3+2.75*t; r=.62-.12*t; w=.16*(1-t)**.7*(.45+t)+.004; out.append((.5+r*math.cos(a),.08+r*math.sin(a)*1.12)); inn.append((.5+(r-w)*math.cos(a),.08+(r-w)*math.sin(a)*1.12))
+    flat(c,out+inn[::-1],.016,lambda p:mix(hexc(0x5a0c14),hexc(0x7c7c88),K(p.z,gz+.1,gz+.65)),hexc(0xffd8d0),.86)
+    for i in range(4): t=.2+.13*i; a=-.3+2.75*t; r=.62-.12*t; q=lambda k,d=0:(gx,-(.5+(r+k)*math.cos(a+d)),gz+.08+(r+k)*math.sin(a+d)*1.12); c.add(*spike(q(-.03),q(.06),q(.13,.16),.032,.7,5,5),IRON,W,sub=0,smooth=False)
+    zig(c,[(1.02,.2),(.98,.36),(.88,.5),(.74,.6)],.008,hexc(0xff3a28),.0175); chain(c,[(gx,-.62,gz+.02),(gx+.01,-.64,gz-.12),(gx,-.7,gz-.26),(gx,-.72,gz-.38)],.013,IRON,W); c.add(*spike((gx,-.72,gz-.38),(gx,-.8,gz-.48),(gx,-.9,gz-.4),.02,.6),IRON,W,sub=0,smooth=False)
+def sinewbow(c): # iron limbs, and a string nobody has asked about
+    grip(c,-.1,.1,.027,hexc(0x3a2024),IRON); T=bow_(c,.84,1.3,lambda p:mix(hexc(0x7a1a20),hexc(0x54545e),K(abs(p.y),0,.7)),hexc(0xd8d0d0),.024,.062)
+    for s in(1,-1):
+        for t in(.22,.55): y=s*(.07+.84*t); z=-.03-.13*math.sin(t*2.3)+.36*t*t; c.add(*boxm((gx,-y,gz+z),(.062,.05,.085)),IROND,W,sub=0,smooth=False)
+        c.add(*spike((gx,-s*T[0][0]*.98,gz+T[0][1]),(gx,-s*(T[0][0]+.07),gz+T[0][1]),(gx,-s*(T[0][0]+.12),gz+T[0][1]-.12),.03,.8),IRON,W,sub=0,smooth=False); zig(c,[(s*(.07+.84*t),-.03-.13*math.sin(t*2.3)+.36*t*t) for t in(.08,.2,.34,.46)],.007,hexc(0xff5a28),.0265)
+    turned(c)
+def sunmask(c):
+    o,hc,hr=shell(c,lambda q:q[2]<.36-.1*abs(q[0]) and q[1]<.0,.018,lambda p:mix(BRZD,BRZ,K(p.z,1.52,1.8)),.01); bv=bvh_of(o); F=['head']
+    for k in(1,-1): c.add(*decal(bv,(k*.046,1.69),[(k*(.046+a),1.69+z) for a,z in((-.03,-.004),(0,.008),(.036,.004),(.0,-.012))],.004),hexc(0x66f0e2),F,sub=0,front=True,glow=True); c.add(*decal(bv,(k*.05,1.63),[(k*(.05+a),1.63+z) for a,z in((-.006,.03),(.006,.03),(.0,-.05))],.004),hexc(0x66f0e2),F,sub=0,front=True,glow=True)
+    for i in range(11): a=R(-20+220*i/10); q=V((math.cos(a),0,math.sin(a))); l=.2 if i%2 else .13; o_=V((0,-.045,1.69)); c.add(*spike(o_+q*.125,o_+q*(.13+l*.5),o_+q*(.13+l),.03,.3,4,4),BRZ,F,sub=0,smooth=False)
+    c.add(*lathe([(.0,.03),(.022,.022),(.03,.0)],(0,-.17,1.77),(0,-1,.2),10),hexc(0x9a2f22),F,sub=0,front=True)
+def muzzle(c):
+    o,hc,hr=shell(c,lambda q:q[2]<.1 and q[1]<.1,.016,lambda p:mix(LEATHD,hexc(0x6a2a26),K(p.z,1.5,1.7)),.01); bv=bvh_of(o); F=['head']
+    c.add(*spike((0,-.12,1.62),(0,-.2,1.6),(0,-.26,1.58),.075,.75,9,7),lambda p:mix(LEATHD,hexc(0x7a3028),K(-p.y,.1,.26)),F,sub=0,smooth=False)
+    for y,r in((-.16,.076),(-.21,.062)): c.add(*loft([((math.cos(a)*r,y,1.605+math.sin(a)*r),(.009,.012)) for a in[2*math.pi*i/14 for i in range(15)]],5,ref=V((0,1,0))),IRON,F,sub=0,smooth=False)
+    for i in range(6): x=(i-2.5)*.02; c.add(*spike((x,-.235+abs(x)*.7,1.6),(x,-.255+abs(x)*.7,1.57),(x,-.25+abs(x)*.7,1.53-.02*(i%2)),.012,.8,4,4),BONE,F,sub=0,smooth=False)
+    for k in(1,-1): c.add(*spike((k*.09,.0,1.8),(k*.13,.0,1.92),(k*.1,.02,2.02),.05,.7,5,5),hexc(0x4a1c1c),F,sub=0,smooth=False); c.add(*decal(bvh_of(c.parts[0][0]) if 0 else bv,(k*.05,1.62),[(k*(.05+a),1.62+z) for a,z in((-.01,.02),(.02,.02),(.02,-.02),(-.01,-.02))],.004),hexc(0xff3a28),F,sub=0,front=True,glow=True)
+def butcherpl(c):
+    slab(c,3,.125,.18,.045,hexc(0x4a1216),hexc(0x9a2a2a)); 
+    for i in range(3): y=(i-1)*.075; c.add(*loft([((-.2,y,1.44),(.011,.011)),((-.22,y,1.54),(.011,.011)),((-.27,y,1.6),(.011,.011)),((-.34,y,1.585),(.011,.011)),((-.36,y,1.53),(.009,.009)),((-.32,y,1.5),(.002,.002))],5,ref=V((0,1,0))),IRON,S,sub=0,smooth=False)
+    
+ITEMS={**{k:(f,'weapon') for k,f in dict(staff=staff,glaive=glaive,spade=spade_,hook=hook,maul=maul,tithe=tithe,tollham=tollham,anchor=anchor,pick=pick,scythe=scythe,verger=verger,fenscythe=fenscythe,nails=nails,fangs=fangs,reedbow=reedbow,ribbow=ribbow,wickwand=wickwand,choirwand=choirwand,saltedge=saltedge,shears=shears,mothwand=mothwand,cleaver=cleaver,gorehook=gorehook,sinewbow=sinewbow).items()},**{k:(f,'head') for k,f in dict(eelbone=eelbone,crown=crown,visor=visor,ramskull=ramskull,sackhood=sackhood,sunmask=sunmask,muzzle=muzzle).items()},**{k:(f,'uarmR') for k,f in dict(bogiron=bogiron,waxhide=waxhide,gravepl=gravepl,butcherpl=butcherpl).items()},**dict(nailsL=(nailsL,'handL'),fangsL=(fangsL,'handL'),shearsL=(shearsL,'handL'))}
 def dump(c,bone):
     me=c.ob.data; mw=c.ob.matrix_world; col=me.color_attributes['Col'].data; me.calc_loop_triangles(); cn=me.corner_normals; key={}; P=[];N=[];C=[];I=[]
     enc=lambda x:int(round(255*max(0,min(1,(1.055*x**(1/2.4)-.055) if x>.0031308 else 12.92*x))))

@@ -173,6 +173,51 @@ def night():
     f.add(arp(cs,B,47,(0,2,3,2,0,2,3,2,0,2,3,2,0,2,4,3),.25,90,.9,(0,4,8,12)),42,-22,.25,.2,hum=.005); f.add(bass(cs,B,35,[(i*.5,.42,0 if i!=7 else 5) for i in range(8)],98),43,-20.5,0,.15,hum=.005); f.add(bass(cs,B,35,[(0,.4,0),(1.5,.4,0),(3,.8,0)],100),30,-25,-.4,.1,lo=90,hi=3800)
     f.raw(hits(boom(52,.35),rep([(0,1),(1.5,.7),(2,.85),(3.5,.6)],B,T),q,B*T),-17.5,0,.25); f.raw(hits(boom(125,.15,.9),rep([(1,1),(3,1),(3.75,.5)],B,T),q,B*T),-21.5,.1,.3); f.raw(hits(boom(90,.18,.6),rep([(i*.25,.4) for i in range(16)],B,T,[i for i in range(32) if i%4!=3]),q,B*T),-24,-.25,.3)
     two('night',c,f)
+# ---------------------------------------------------------------- The Saltpale: a caravan song in a scale that never settles
+PT='D4:2 Eb4:.5 F#4:.5 G4:1 | A4:3 G4:.5 F#4:.5 | G4:1.5 F#4:.5 Eb4:1 F#4:1 | D4:4 | A4:2 Bb4:.5 A4:.5 G4:1 | F#4:2 G4:1 A4:1 | Bb4:1.5 A4:.5 G4:.5 F#4:.5 Eb4:1 | D4:4 | D5:2 C5:1 Bb4:1 | A4:3 Bb4:1 | G4:1 A4:.5 Bb4:.5 C5:1 Bb4:1 | A4:4 | Bb4:1.5 A4:.5 G4:1 F#4:1 | G4:2 Eb4:2 | F#4:1 Eb4:1 D4:.5 Eb4:.5 F#4:1 | D4:4'
+PC='D D Eb D D D Cm D Gm D Cm D Eb Cm Eb D'
+@song
+def pale():
+    B=4;T=16;q=88; cs=bars(PC,B); c=Mix(q,B*T,HALL); f=Mix(142,B*T*2,HALL); t=mel(PT,0,84)
+    c.add(t,111,-22.5,-.15,.6,hi=4200); c.add([(a,d,k,54) for a,d,k in((i*8,8.1,k) for i in range(8) for k in(n('D3'),n('A3')))],48,-27,.1,.5,hi=3000); c.add(arp(cs,B,50,(0,None,2,1,None,2,3,None,1,None,2,1,0,None,2,None),.25,62,.8,(0,8)),104,-26.5,.4,.45,hum=.012)
+    c.add(bass(cs,B,38,[(0,1.9,0),(2.5,1.3,5)],72),43,-25,0,.25); c.raw(hits(boom(78,.3,.8),rep([(0,.9),(2.5,.6)],B,T),q,B*T),-25,0,.4); c.raw(hits(boom(210,.1,1.4),rep([(1,.5),(1.75,.35),(3,.6),(3.5,.35)],B,T),q,B*T),-30,.3,.4); c.raw(hits(tolling(146.8,4),[(0,1),(32,.8)],q,B*T),-26,-.3,.8)
+    q=142; c2=bars(' '.join(PC.split()*2),B); t2=mel(PT,0,96)+mel(PT,64,100); g=[(0,.4,0),(.5,.2,0),(1,.4,1),(1.5,.4,0),(2,.2,0),(2.5,.4,0),(3,.4,5),(3.5,.4,1)]
+    f.add(cut(t2,0,64),111,-21,-.1,.35); f.add(cut(t2,64,128),61,-20.5,.1,.35,double=1); f.add([(a,d,k-12,v) for a,d,k,v in cut(t2,64,128)],48,-22,0,.4); f.add(pad(c2,B,50,84),48,-24.5,0,.4,hi=5000)
+    f.add(arp(c2,B,50,(0,2,3,2,1,2,3,2,0,2,3,4,3,2,1,2),.25,88,.9,(0,6,12)),104,-23.5,.35,.25,hum=.005); f.add(bass(c2,B,38,g,104),43,-20.5,0,.15,hum=.005); f.add(bass(c2,B,38,g,100),30,-26,-.5,.1,lo=90,hi=3600)
+    f.raw(hits(boom(62,.3,.8),rep([(0,1),(1.5,.8),(2.5,.7)],B,T*2),q,B*T*2),-17.5,0,.25); f.raw(hits(boom(230,.1,1.6),rep([(.5,.4),(1,.9),(1.75,.45),(2,.5),(3,1),(3.25,.4),(3.5,.6),(3.75,.4)],B,T*2),q,B*T*2),-21,.25,.3); f.raw(hits(clang(3100,.1,14),rep([(i,.7 if i%2 else .35) for i in range(4)],B,T*2),q,B*T*2),-32,-.35,.2)
+    save(c.out(-22),'pale'); save(f.out(-18.5,1.25),'pale-b')
+# ---------------------------------------------------------------- Mothwood: a lullaby on a music box that somebody keeps winding
+MT='F#5:2 E5:1 | D5:2 C#5:1 | B4:2 D5:1 | C#5:3 | D5:2 C#5:1 | B4:2 A4:1 | G4:2 B4:1 | F#4:3 | B4:1 C#5:1 D5:1 | F#5:2 G5:1 | E5:1 D5:1 C#5:1 | E5:3 | D5:2 B4:1 | G4:2 E5:1 | C#5:2 A#4:1 | B4:3'
+MC_='Bm G Em F# G D Em F# Bm D A A G Em F# Bm'
+@song
+def moth():
+    B=3;T=32;q=96; cs=bars(' '.join(MC_.split()*2),B); c=Mix(q,B*T,CAVE); f=Mix(156,B*T*2,HALL); t=mel(MT,0,76)
+    c.add(t,10,-22.5,.1,.7,hum=.02); c.add([(a,d,k-12,v) for a,d,k,v in mel(MT,48,74)],52,-25,-.1,.8,hi=4200); c.add(mel(MT,48,66),10,-26,.35,.8,hum=.02); c.add(pad(cs,B,47,52),48,-27,0,.6,hi=3200); c.add(arp(cs,B,59,(0,2,3,2,3,2),.5,48,2.2,(0,)),46,-27.5,-.35,.6); c.add(bass(cs,B,35,[(0,2.9,0)],66),43,-26,0,.4)
+    c.raw(hits(tolling(987.8,1.6),[(9,.5),(33,.4),(57,.5),(81,.4)],q,B*T),-33,.5,.9)
+    q=156; N_=T*2; c4=bars(' '.join(MC_.split()*4),B); m2=sum((mel(MT,48*i,92+2*i) for i in range(4)),[])
+    f.add(cut(m2,0,96),40,-21.5,-.2,.35,double=1); f.add([(a,d,k-12,v) for a,d,k,v in cut(m2,96,192)],52,-20.5,0,.5); f.add([(a,d,k-12,v) for a,d,k,v in m2],60,-22.5,.2,.35); f.add(m2,10,-27.5,.4,.5); f.add(pad(c4,B,47,82),48,-25,0,.4)
+    f.add(arp(c4,B,47,(0,2,3,4,3,2),.5,92,.9,(0,)),48,-22,.2,.25,hum=.005); f.add(arp(c4,B,59,(0,1,2,3,4,5,4,3,2,1,2,1),.25,70,1.,(0,6)),45,-26.5,-.4,.3,hum=.005); f.add(bass(c4,B,35,[(0,.9,0),(1,.45,0),(1.5,.45,0),(2,.9,5)],98),43,-20.5,0,.15)
+    f.raw(hits(boom(55,.4),rep([(0,1),(1.5,.6)],B,N_),q,B*N_),-18,0,.3); f.raw(hits(boom(160,.14,1.1),rep([(1,.75),(2,.85),(2.5,.45)],B,N_),q,B*N_),-22,.15,.3); f.raw(hits(clang(4200,.08,16),rep([(i*.5,.6) for i in range(6)],B,N_),q,B*N_),-34,.4,.3)
+    save(c.out(-22.5),'moth'); save(f.out(-18.5,1.25),'moth-b')
+# ---------------------------------------------------------------- Redgate: a court dance for a dinner that never ends; Lord Harrow gets the same tune at a gallop
+RT='C4:1 Eb4:.5 G4:.5 C5:1 B4:1 | C5:1.5 D5:.5 Eb5:1 D5:1 | C5:1 Ab4:1 F4:1 Ab4:1 | G4:3 G4:1 | Ab4:1 C5:.5 Eb5:.5 D5:1 C5:1 | B4:1 D5:1 F5:1 D5:1 | Eb5:1 C5:1 Db5:1 B4:1 | C5:4 | Eb5:1.5 D5:.5 Eb5:1 F5:1 | G5:2 Eb5:2 | F5:1.5 Eb5:.5 D5:1 C5:1 | B4:2 G4:2 | Ab4:1 G4:.5 Ab4:.5 C5:1 Ab4:1 | Db5:2 C5:1 Bb4:1 | B4:1 D5:1 G4:1 B4:1 | C5:4'
+RC='Cm Cm Fm G Ab G Db Cm Cm Eb Fm G Ab Db G Cm'
+@song
+def red():
+    B=4;T=16;q=92; cs=bars(RC,B); c=Mix(q,B*T,HALL); f=Mix(150,B*T*2,HALL); t=mel(RT,0,84)
+    c.add(t,6,-23,.2,.45); c.add([(a,d,k-12,v-4) for a,d,k,v in t],70,-23.5,-.25,.4); c.add(arp(cs,B,48,(0,2,1,2),.5,58,.7,(0,)),6,-28,.4,.4); c.add(arp(cs,B,48,(None,2,None,2),1,56,.5),45,-27,-.3,.4); c.add(bass(cs,B,36,[(0,.9,0),(2,.9,-5)],80),43,-23,0,.25); c.add(pad(cs,B,48,48),19,-31,0,.7,hi=2600)
+    c.raw(hits(boom(50,.6),rep([(0,.9)],B,T),q,B*T),-24,0,.6); c.raw(hits(clang(1900,.18,12),[(b,.6) for b in(7,15,23.5,31,39,47,55.5,63)],q,B*T),-31,.45,.5); c.raw(hits(tolling(130.8,4),[(0,1),(32,1)],q,B*T),-25,-.1,.8)
+    q=150; feast(f,B,T*2,q,2); save(c.out(-22),'red'); save(f.out(-18.5,1.25),'red-b')
+def feast(f,B,T,q,n2,hard=0):
+    cs=bars(' '.join(RC.split()*n2),B); t=sum((mel(RT,64*i,94+i*3) for i in range(n2)),[]); g=[(0,.4,0),(.5,.2,0),(1,.4,0),(1.5,.4,-5),(2,.4,0),(2.5,.2,0),(3,.4,3),(3.5,.4,1)]
+    f.add([(a,d,k-12,v) for a,d,k,v in t],58 if hard else 57,-20.5,-.15,.3,double=1); f.add(cut(t,0,64),6,-24,.35,.3); f.add(cut(t,64,B*T),61 if hard else 40,-21,.15,.35,double=1); f.add(pad(cs,B,48,86),52 if hard else 48,-24,0,.45)
+    f.add(arp(cs,B,48,(0,2,3,2,1,2,3,2,0,2,3,4,3,2,1,2),.25,90,.9,(0,4,8,12)),48,-23,.2,.2,hum=.005); f.add(bass(cs,B,36,g,104),43,-20.5,0,.12,hum=.005); r=bass(cs,B,36,g,106)
+    f.add(r,30,-22 if hard else -26,-.6,.08,lo=85,hi=4400,hum=.006); f.add(r,30,-22 if hard else -26,.6,.08,lo=85,hi=4400,hum=.01)
+    if hard: f.add([(a,d,k+7,v) for a,d,k,v in r],30,-25.5,0,.08,lo=120,hi=4200); f.add(pad(cs,B,48,90),19,-25,0,.4,hi=4600)
+    f.raw(hits(boom(54,.25),rep([(0,1),(1.5,.7),(2,.95),(2.75,.5),(3.5,.65)],B,T),q,B*T),-17.5,0,.15); f.raw(hits(boom(180,.13,1.7),rep([(1,1),(3,1)],B,T),q,B*T),-20,0,.35); f.raw(hits(clang(2300,.12,12),rep([(i+.5,.6) for i in range(4)],B,T),q,B*T),-31,.35,.2); f.raw(hits(clang(900,.3,12),rep([(3,.8)],B*2,T//2),q,B*T),-28,-.4,.3); f.raw(hits(tolling(130.8,3),[(i*32,1) for i in range(T//8)],q,B*T),-23,0,.5)
+@song
+def harrow():
+    B=4;T=48;q=156; f=Mix(q,B*T,HALL); feast(f,B,T,q,3,1); save(f.out(-17.5,1.35),'harrow')
 # ---------------------------------------------------------------- the end of a raid
 @song
 def win():

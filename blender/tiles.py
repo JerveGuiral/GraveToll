@@ -145,6 +145,64 @@ if NM in('crag-a','crag-b','tower-a'):
     field(f,lambda x,y,z:mix(hx(0x8c9fc2),hx(0xd6e0f0),(z-.02)*3+.45),shade('snow',.7,9,.05,.3),500)
     for i in range(110 if not tw else 20): x,y=rp(); rockat(ic,x,y,max(.05,f(x,y)-.03),rn(.03,.12),pick((0x6a7480,0x4a525e,0x9ac8e8)))
     done(ic,'ice',mat('ice',.4)); SUN=(2.6,(.9,.94,1),56,-50); SKY=((.72,.82,1),.6)
+if NM=='pale-a': # salt crust, cracked into plates that curl at the rim
+    st,cr=B(),B(); field(lambda x,y:-.1+pf(x,y,.6,3)*.12,lambda x,y,z:mix(hx(0xb89a84),hx(0x5fa8a0),max(0,pf(x,y,.35,6)*2.2)),shade('brine',.18,5,.15,.2))
+    for (cx,cy),p in cells(6,.3,.09):
+        c=mix(hx(0xf0e6da),hx(0xd8bfae),rn(0,1)); c=mix(c,hx(0xe8b8a8),max(0,pf(cx,cy,.3,9)*1.4)); z=.06+rn(-.03,.04); poly(st,p,-.4,z,c,.03); n=len(p); q=lambda P,k:(cx+(P[0]-cx)*k,cy+(P[1]-cy)*k)
+        for i in range(n): a,b=p[i],p[(i+1)%n]; u=[q(a,.99),q(b,.99),q(b,.9),q(a,.9)]; st.add([(*u[0],z-.02),(*u[1],z-.02),(*u[2],z),(*u[3],z)]+[(*q(a,.955),z+.055),(*q(b,.955),z+.055)],[(0,1,5,4),(3,4,5,2),(4,5,2,3)],mix(c,(1,1,1),.35))
+    done(st,'st',shade('st',.6,3.4,.22,.6),.02)
+    for i in range(420): x,y=rp(); rockat(cr,x,y,.07,rn(.015,.06),pick((0xfff8ee,0xf0dccb,0xe8c0b0)))
+    done(cr,'cr',mat('cr',.35)); SUN=(3.0,(1,.95,.86),52,-40); SKY=((.8,.88,1),.62)
+if NM=='pale-b': # wind-cut sand over salt, with old bones coming up
+    bo=B(); W=lambda x,y:abs(sin((y*6+x*2+pf(x,y,.4,3)*9)*tau/L_*2)); f=lambda x,y:pf(x,y,.4,2)*.4+W(x,y)*.055+pf(x,y,3,6)*.03
+    field(f,lambda x,y,z:mix(mix(hx(0xd8a878),hx(0xa87850),pf(x,y,.7,5)+.4),hx(0xf0e4d6),max(0,min(1,W(x,y)*1.4-.75))),shade('sand',.75,16,.1,.35),420)
+    for i in range(16):
+        x,y=rp(); g=rn(0,6); path(bo,[(x,y,f(x,y)+.03),(x+.42*cos(g),y+.42*sin(g),f(x,y)+.05)],.032,0xd8c8a8); [rockat(bo,x+u*cos(g),y+u*sin(g),f(x,y)+.02,.055,0xe0d0b0) for u in(0,.42)]
+    for i in range(6):
+        x,y=rp(); g=rn(0,6)
+        for k in range(5): path(bo,[(x+k*.12*cos(g)+.02*sin(g)*q*0-sin(g)*q*.05,y+k*.12*sin(g)+cos(g)*q*.05,f(x,y)+.02+.12*sin(q/6*pi)) for q in range(7)],.02,0xd8c8a8)
+    for i in range(260): x,y=rp(); rockat(bo,x,y,f(x,y),rn(.02,.08),pick((0xb08860,0x8a6648,0xe8d8c4)))
+    done(bo,'bone',mat('bone',.7)); SUN=(3.2,(1,.93,.8),58,-42); SKY=((.8,.88,1),.6)
+if NM=='moth-a': # forest floor: moss, roots and small caps
+    mo,ro,ca,gl=B(),B(),B(),B(); f=lambda x,y:pf(x,y,.45,2)*.4+pf(x,y,2.2,6)*.08
+    field(f,lambda x,y,z:mix(mix(hx(0x1f3a34),hx(0x35543a),pf(x,y,.9,3)+.5),hx(0x33283c),max(0,pf(x,y,.5,8)*2)),shade('soil',.9,8,.3,.6),400)
+    for i in range(7000):
+        x,y=rp()
+        if pf(x,y,.6,11)<.02: continue
+        l=rn(.05,.13); g=rn(0,tau); mo.add([(x-.012,y,f(x,y)),(x+.012,y,f(x,y)),(x+cos(g)*l,y+sin(g)*l,f(x,y)+rn(.05,.12))],[(0,1,2),(2,1,0)],hx(pick((0x4a7a4a,0x3a6a50,0x6a8a4a,0x2f5a4c))))
+    for i in range(26):
+        x,y=rp(); g=rn(0,tau); L=[]
+        for k in range(16): L.append((x,y,f(x,y)+.03+.03*sin(k*.7))); x+=.24*cos(g); y+=.24*sin(g); g+=rn(-.35,.35)
+        [beam(ro,pick((0x4a3a34,0x3a2c2c,0x5a463a)),L[k],L[k+1],.07*(1-k/17)) for k in range(15)]
+    for i in range(30):
+        x,y=rp(); c=pick((0xc8508a,0x4ac0b0,0xd8a0c8,0x7a58b0))
+        for k in range(pick((3,5,7))): u,v=x+rn(-.3,.3),y+rn(-.3,.3); s=rn(.05,.13); ca.add(*ring(10,[(.2,-.6),(1,0),(.8,.45),(.3,.7)]),hx(c),M(u,v,f(u,v)+.12,rn(-.2,.2),rn(-.2,.2),0,s,s,s)); [rockat(ca,u+s*.5*cos(a),v+s*.5*sin(a),f(u,v)+.12+s*.55,s*.12,0xf0e8d8) for a in(1,3,5)]
+    for i in range(500): x,y=rp(); g=rn(0,tau); s=rn(.05,.11); u=lambda p,r:(x+p*s*cos(g)-r*s*sin(g),y+p*s*sin(g)+r*s*cos(g),f(x,y)+.05+rn(0,.05)); ro.add([u(-1,0),u(0,-.5),u(1,0),u(0,.5)],[(0,1,2,3),(3,2,1,0)],hx(pick((0x5a3a4a,0x6a4a3a,0x3a2a3a,0x7a5a44))))
+    done(mo,'moss',mat('moss',.7)); done(ro,'root',shade('root',.75,9,.3,.4)); done(ca,'cap',mat('cap',.35)); SUN=(3.2,(.82,.95,1),46,-36); SKY=((.75,.85,1),.8)
+if NM=='moth-b': # a trodden path where the threads run just under the skin
+    lf,my=B(),B(); f=lambda x,y:pf(x,y,.5,2)*.25+pf(x,y,2.4,6)*.06
+    field(f,lambda x,y,z:mix(mix(hx(0x4a3a3e),hx(0x2c2430),pf(x,y,1.0,3)+.5),hx(0x6a5a50),max(0,pf(x,y,.5,8)*1.4)),shade('soil',.85,8,.25,.5),360)
+    for i in range(20):
+        x,y=rp(); g=rn(0,tau); st_=[(x,y,g,.028)]
+        while st_:
+            x,y,g,w=st_.pop(); L=[]
+            for k in range(9): L.append((x,y,f(x,y)+.02)); x+=.11*cos(g); y+=.11*sin(g); g+=rn(-.4,.4)
+            path(my,L,w,pick((0xa8a0b4,0x8888a0,0x94b0a8)))
+            if w>.012: st_+=[(x,y,g+rn(.3,.8),w*.66),(x,y,g-rn(.3,.8),w*.66)]
+    for i in range(800): x,y=rp(); g=rn(0,tau); s=rn(.05,.12); u=lambda p,r:(x+p*s*cos(g)-r*s*sin(g),y+p*s*sin(g)+r*s*cos(g),f(x,y)+.04+rn(0,.05)); lf.add([u(-1,0),u(0,-.5),u(1,0),u(0,.5)],[(0,1,2,3),(3,2,1,0)],hx(pick((0x6a4a5a,0x7a5a44,0x4a3440,0x8a6a4a))))
+    done(my,'my',mat('my',.5)); done(lf,'leaf',mat('leaf',.75)); SUN=(3.2,(.86,.94,1),44,-34); SKY=((.75,.85,1),.8)
+if NM in('red-a','red-b'): # city stone with blood in every joint
+    st,ch=B(),B(); a_=NM=='red-a'; box(ch,0x5a0508,6,6,-.3,24,24,.1); rf=.03 if a_ else .05
+    if a_:
+        for (cx,cy),p in cells(16,.2,.1): poly(st,p,-.4,.1+rn(-.05,.04),mix(mix(hx(0x6a5a5c),hx(0x3a3036),rn(0,1)),hx(0x6a1a1c),max(0,pf(cx,cy,.4,12)*1.9)),.16)
+    else:
+        for i in range(8):
+            for j in range(6):
+                w,h=1.5,2.0; x,y=(i+.5+(j%2)*.5)*w,(j+.5)*h; c=mix(mix(hx(0x7a6a68),hx(0x4a3e44),rn(0,1)),hx(0x7a2022),max(0,pf(x,y,.4,12)*1.6)); st.add(BOXV,BOXF,c,M(x,y,.02+rn(-.03,.03),rn(-.01,.01),rn(-.01,.01),0,w-.1,h-.1,.2)); rn(0,1)<.3 and [box(ch,0x2a1418,x,y+q*.22,.142,w-.5,.07,.012) for q in(-2,-1,0,1,2)]
+    done(st,'st',shade('st',.42,3.4,.5,.6),rf); field(lambda x,y:-.02+pf(x,y,.45,4)*.24,lambda x,y,z:mix(hx(0x7a0a10),hx(0x3a0408),pf(x,y,1.1,3)+.5),shade('blood',.06,4,.3,.06)); done(ch,'ch',mat('ch',.3))
+    bo=B()
+    for i in range(24): x,y=rp(); g=rn(0,6); path(bo,[(x,y,.13),(x+.3*cos(g),y+.3*sin(g),.14)],.026,0xc8b098); [rockat(bo,x+u*cos(g),y+u*sin(g),.12,.045,0xd0b8a0) for u in(0,.3)]
+    done(bo,'bone',mat('bone',.6)); SUN=(3.1,(1,.86,.84),42,-34); SKY=((1,.78,.78),.7)
 hotM=mat('hot',.8,0,2.2); hotO=done(hot,'hot',hotM)
 for o in OBJ:
     for i in(-1,0,1):

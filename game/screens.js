@@ -1,5 +1,5 @@
 // Everything that is not the fight itself: the map, the armory, the journal, dialogue and the opening.
-import {AREAS,LINKS,BOSSES,SLOTS,ITEMS,PROLOGUE,JOURNAL} from './world.js';
+import {AREAS,LINKS,REGIONS,BOSSES,SLOTS,ITEMS,PROLOGUE,JOURNAL} from './world.js';
 import {TIERS,MATS,need,MAXL,rank,TALENTS,skillCost,temperCost,MAXT,SUPPLY,CARRY,KEEP,OMENS,BOUNTY,STARS,points,spent,starCount} from './meta.js';
 import {BIOME} from './biomes.js';
 import {RAR,MAXG,base,worth,affText} from './loot.js';
@@ -13,7 +13,9 @@ let sd=7;const rn=(a=1,b)=>{sd=(sd*16807)%2147483647;const v=sd/2147483647;retur
 const K='#0a1016',ink=`stroke="${K}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"`;
 // places on the map that are not raid areas
 const HOME={id:'tower',name:'Toll House',theme:'tower',x:35,y:78.3},PEDDLER={id:'shop',name:'Peddler',x:69,y:80};
-const spot=id=>id==='tower'?HOME:id==='shop'?PEDDLER:AREAS.find(i=>i.id===id);
+// signposts at the edge of each map, where the road goes on to the other one
+const NORTH={id:'north',name:REGIONS[1].name,x:91,y:27,to:1},SOUTH={id:'south',name:REGIONS[0].name,x:5.5,y:83,to:0},regionOf=a=>a.to!==undefined?1-a.to:a.region||0;
+const spot=id=>id==='tower'?HOME:id==='shop'?PEDDLER:id==='north'?NORTH:id==='south'?SOUTH:AREAS.find(i=>i.id===id);
 const pathD=(a,b)=>{const p=spot(a),q=spot(b),x=p.x*10,y=p.y*6,X=q.x*10,Y=q.y*6;return`M${x} ${y}Q${(x+X)/2+(Y-y)*.18} ${(y+Y)/2+(X-x)*.12} ${X} ${Y}`};
 const I=(n,c='')=>`<i class="i i-${n}${c?' '+c:''}"></i>`,LB=t=>`aria-label="${t}"`;
 const stars=(n,of=3)=>`<span class="st" role="img" aria-label="${n} of ${of} stars">${Array.from({length:of},(_,i)=>I('star',i<n?'':'off')).join('')}</span>`,bits=v=>(v&1)+(v>>1&1)+(v>>2&1),pips=(n,m)=>`<i class="pips" role="img" aria-label="${n} of ${m}">${Array.from({length:m},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</i>`;
@@ -40,25 +42,31 @@ export function makeScreens(o){const{$,save,keep,icons,snd}=o,list=['map','arm',
  const empties=(n,to)=>'<span class="slot e"></span>'.repeat(Math.max(0,to-n));
  let cur=null,tier=0,slot='weapon',item=null;
  // ----- weather over the map: each place shows its own biome -----
- let raf=0;const FX={stilt:{x:112,y:300,n:46},causeway:{x:345,y:170,n:44},works:{x:555,y:285,n:34},reeds:{x:693,y:150,n:26},chapel:{x:888,y:285,n:28},tower:{x:350,y:420,n:44},crag:{x:160,y:112,n:36}},bits2=Object.entries(FX).flatMap(([k,f])=>Array.from({length:f.n},()=>({k,f,a:Math.random()*2-1,b:Math.random(),s:.6+Math.random()*.8,p:Math.random()*7})));let bolt=0,bx=0,lastT=0;
+ let raf=0,reg=0;const FX={stilt:{x:112,y:300,n:46},causeway:{x:345,y:170,n:44},works:{x:555,y:285,n:34},reeds:{x:693,y:150,n:26},chapel:{x:888,y:285,n:28},tower:{x:350,y:420,n:44},crag:{x:160,y:112,n:36},pale:{x:195,y:330,n:46},moth:{x:522,y:210,n:40},red:{x:833,y:290,n:46}},bits2=Object.entries(FX).flatMap(([k,f])=>Array.from({length:f.n},()=>({k,f,a:Math.random()*2-1,b:Math.random(),s:.6+Math.random()*.8,p:Math.random()*7})));let bolt=0,bx=0,lastT=0;
  function fxOn(){cancelAnimationFrame(raf);const c=$('mapF').getContext('2d'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;const draw=t=>{raf=requestAnimationFrame(draw);if(t-lastT<33)return;const dt=Math.min(.1,(t-lastT)/1000);lastT=t;t/=1000;c.clearRect(0,0,1000,600);
-  for(const q of bits2){const{k,f}=q,fall=k==='works'||k==='chapel'?-1:1,sp={stilt:2.2,causeway:2.6,works:.35,reeds:.2,chapel:.28,tower:.22,crag:.55}[k];q.b+=dt*sp*q.s;if(q.b>1){q.b-=1;q.a=Math.random()*2-1}const y=f.y+(fall>0?q.b-.62:.38-q.b)*150,al=Math.sin(q.b*Math.PI)*(1-q.a*q.a*.6);let x=f.x+q.a*88;c.globalAlpha=al;
-   if(k==='stilt'||k==='causeway'){const w=k==='causeway'?7:2;c.strokeStyle=k==='stilt'?'#b9d6ea':'#a8f0ee';c.lineWidth=1.1;c.beginPath();c.moveTo(x,y);c.lineTo(x-w,y+13);c.stroke()}
-   else{x+=Math.sin(t*q.s*1.6+q.p)*9-(k==='crag'?q.b*46-23:0);c.fillStyle=k==='works'?(q.p>3?'#ffc04a':'#ff6a1a'):k==='reeds'?(q.p>3?'#ffcf70':'#d8662a'):k==='chapel'?(q.p>3?'#c8b0ff':'#9fe8ff'):'#ffffff';c.beginPath();if(k==='reeds')c.ellipse(x+q.b*40,y,3.4,1.5,t*2+q.p,0,7);else c.arc(x,y,k==='tower'?1.7*q.s:k==='chapel'?2*q.s:1.6*q.s,0,7);c.fill()}}
-  if(!still){bolt-=dt;if(bolt<-4-bx%3){bolt=.22;bx=Math.random()*120-60}if(bolt>0){c.globalAlpha=bolt/.22;c.strokeStyle='#e8ffff';c.lineWidth=2.4;c.shadowColor='#7ff0ff';c.shadowBlur=14;c.beginPath();let x=345+bx,y=66;c.moveTo(x,y);for(let i=0;i<7;i++){x+=Math.sin(i*7.3+bx)*9;y+=16;c.lineTo(x,y)}c.stroke();c.shadowBlur=0}}c.globalAlpha=1;if(still)cancelAnimationFrame(raf)};raf=requestAnimationFrame(draw)}
+  for(const q of bits2){const{k,f}=q;if(+(k==='pale'||k==='moth'||k==='red')!==reg)continue;const fall=k==='works'||k==='chapel'||k==='moth'?-1:1,sp={pale:.5,moth:.2,red:1.9,stilt:2.2,causeway:2.6,works:.35,reeds:.2,chapel:.28,tower:.22,crag:.55}[k];q.b+=dt*sp*q.s;if(q.b>1){q.b-=1;q.a=Math.random()*2-1}const y=f.y+(fall>0?q.b-.62:.38-q.b)*150,al=Math.sin(q.b*Math.PI)*(1-q.a*q.a*.6);let x=f.x+q.a*88;c.globalAlpha=al;
+   if(k==='stilt'||k==='causeway'||k==='red'){const w=k==='causeway'?7:2;c.strokeStyle=k==='stilt'?'#b9d6ea':k==='red'?'#e0303a':'#a8f0ee';c.lineWidth=1.1;c.beginPath();c.moveTo(x,y);c.lineTo(x-w,y+13);c.stroke()}
+   else{x+=Math.sin(t*q.s*1.6+q.p)*9-(k==='crag'?q.b*46-23:k==='pale'?23-q.b*70:0);c.fillStyle=k==='works'?(q.p>3?'#ffc04a':'#ff6a1a'):k==='reeds'?(q.p>3?'#ffcf70':'#d8662a'):k==='chapel'?(q.p>3?'#c8b0ff':'#9fe8ff'):k==='moth'?(q.p>4?'#ff9ad0':q.p>2?'#8affcf':'#c8a0ff'):k==='pale'?'#ffe8cc':'#ffffff';c.beginPath();if(k==='reeds')c.ellipse(x+q.b*40,y,3.4,1.5,t*2+q.p,0,7);else c.arc(x,y,k==='tower'?1.7*q.s:k==='chapel'?2*q.s:1.6*q.s,0,7);c.fill()}}
+  if(!still&&!reg){bolt-=dt;if(bolt<-4-bx%3){bolt=.22;bx=Math.random()*120-60}if(bolt>0){c.globalAlpha=bolt/.22;c.strokeStyle='#e8ffff';c.lineWidth=2.4;c.shadowColor='#7ff0ff';c.shadowBlur=14;c.beginPath();let x=345+bx,y=66;c.moveTo(x,y);for(let i=0;i<7;i++){x+=Math.sin(i*7.3+bx)*9;y+=16;c.lineTo(x,y)}c.stroke();c.shadowBlur=0}}c.globalAlpha=1;if(still)cancelAnimationFrame(raf)};raf=requestAnimationFrame(draw)}
  // ----- map -----
+ const way=()=>open(AREAS.find(a=>a.region));
+ // walk to the other map. keep is the place to show there
+ function turn(to,slide){if(to===reg&&$('mapImg').dataset.r===''+to)return;reg=to;const im=$('mapImg');im.dataset.r=to;im.src=REGIONS[to].img;$('map').dataset.region=to;const I_=$('mapI');I_.classList.remove('turn');if(slide){void I_.offsetWidth;I_.classList.add('turn')}}
  const maxTier=a=>Math.min(2,save.tier[a.id]||0);
- function paths(){$('mapWay').innerHTML=[['tower','stilt'],...LINKS].map(([a,b])=>{const on=a==='tower'||!!save.clear[a];return`<path d="${pathD(a,b)}" stroke="#050a0f" stroke-width="9" opacity=".45"/><path d="${pathD(a,b)}" stroke="${on?'#ffc27a':'#8fa3b0'}" stroke-width="3.4" stroke-dasharray="1 11" opacity="${on?1:.55}"/>`}).join('')}
+ function paths(){$('mapWay').innerHTML=(reg?[['south','pale'],...LINKS.filter(l=>spot(l[0]).region)]:[['tower','stilt'],...LINKS.filter(l=>!spot(l[1]).region),...(way()?[['chapel','north']]:[])]).map(([a,b])=>{const on=a==='south'||a==='tower'||!!save.clear[a];return`<path d="${pathD(a,b)}" stroke="#050a0f" stroke-width="9" opacity=".45"/><path d="${pathD(a,b)}" stroke="${on?'#ffc27a':'#8fa3b0'}" stroke-width="3.4" stroke-dasharray="1 11" opacity="${on?1:.55}"/>`}).join('')}
  function omen(){if(save.omen&&open(spot(save.omen.area)))return;const L=AREAS.filter(a=>save.clear[a.id]);if(!L.length)return;const a=L[Math.random()*L.length|0],k=Object.keys(OMENS);save.omen={area:a.id,id:k[Math.random()*k.length|0]};keep()}
  function map(){show('map');
   // the other weapon types are pointed out after the first win, not on the first screen
   if(!save.told&&Object.keys(save.clear).length){save.told=1;save.fresh=[...new Set([...(save.fresh||[]),'verger','fenscythe','nails','reedbow','wickwand'].filter(k=>save.own.includes(k)))];keep()}
-  face=o.portrait();omen();bronze();paths();const next=AREAS.find(a=>open(a)&&!save.clear[a.id]);
+  face=o.portrait();omen();bronze();const next=AREAS.find(a=>open(a)&&!save.clear[a.id]);const k0=next||(cur&&!cur.to&&open(cur)?cur:null)||spot(save.at)||AREAS[0];turn(regionOf(k0));paths();
   $('pName').textContent=save.name;$('pLv').textContent=save.level;$('pXp').style.transform=`scaleX(${save.level>=MAXL?1:save.xp/need(save.level)})`;$('pImg').src=$('token').firstElementChild.src=face;
   const dot=(id,n)=>{const b=$(id).querySelector('u');b.hidden=!n;b.textContent=n};dot('nUp',points(save)+toSpend(handC()));dot('nBnt',claimable());{const f=!save.tot.raids&&!Object.keys(save.clear).length;$('nBnt').hidden=$('nShop').hidden=f;$('nJour').hidden=!JOURNAL.some(j=>seen(j[2]))}save.fresh=(save.fresh||[]).filter(k=>ITEMS[k]);dot('nArm',(save.fresh||[]).length);
-  $('fogs').innerHTML=AREAS.filter(a=>!open(a)).map(a=>`<i style="left:${a.x}%;top:${a.y-7}%"></i>`).join('');
-  $('nodes').innerHTML=[...AREAS,HOME,PEDDLER].map(a=>{const raidable=AREAS.includes(a),op=raidable?open(a):a===PEDDLER||!!save.clear.causeway,c=save.clear[a.id],om=save.omen?.area===a.id?save.omen.id:null,sub=raidable?(op?c?stars(bits(save.stars[a.id]||0)):'<em>New raid</em>':''):a===PEDDLER?'':op?'<em>The Long Night</em>':'';return`<button class="node bare${op?'':' lock'}${a===next?' next':''}" data-a="${a.id}" style="left:${a.x}%;top:${a.y}%"><span class="em">${I(!op&&raidable?'lock':a===PEDDLER?'shop':BIOME[a.theme].icon)}</span>${om?`<b class="om" style="--c:${OMENS[om].c}">${I(OMI[om])}${OMENS[om].name}</b>`:''}<span class="nm">${a.name}</span>${sub}</button>`}).join('');
-  details(false);cur=next||(cur&&open(cur)?cur:null)||spot(save.at)||AREAS[0];const t=spot(save.at)||HOME;token(t);pick(cur,true)}
+  places(next);
+  details(false);cur=k0;const t=spot(save.at)||HOME;token(regionOf(t)===reg?t:reg?SOUTH:NORTH);pick(cur,true)}
+ function places(next){$('fogs').innerHTML=AREAS.filter(a=>regionOf(a)===reg&&!open(a)).map(a=>`<i style="left:${a.x}%;top:${a.y-7}%"></i>`).join('');
+  $('nodes').innerHTML=[...AREAS.filter(a=>regionOf(a)===reg),...(reg?[SOUTH]:[HOME,PEDDLER,NORTH])].map(a=>{if(a.to!==undefined)return a.to&&!way()?`<button class="node bare way lock" data-a="north" style="left:${a.x}%;top:${a.y}%"><span class="em">${I('lock')}</span><span class="nm">${a.name}</span><em hidden>Clear ${spot('chapel').name} first</em></button>`:`<button class="node bare way${next&&regionOf(next)!==reg?' next':''}" data-a="${a.id}" style="left:${a.x}%;top:${a.y}%"><span class="em">${I('road')}</span><span class="nm">${a.name}</span><em>${a.to?'Next map':'Back south'}</em></button>`;const raidable=AREAS.includes(a),op=raidable?open(a):a===PEDDLER||!!save.clear.causeway,c=save.clear[a.id],om=save.omen?.area===a.id?save.omen.id:null,sub=raidable?(op?c?stars(bits(save.stars[a.id]||0)):'<em>New raid</em>':''):a===PEDDLER?'':op?'<em>The Long Night</em>':'';return`<button class="node bare${op?'':' lock'}${a===next?' next':''}" data-a="${a.id}" style="left:${a.x}%;top:${a.y}%"><span class="em">${I(!op&&raidable?'lock':a===PEDDLER?'shop':BIOME[a.theme].icon)}</span>${om?`<b class="om" style="--c:${OMENS[om].c}">${I(OMI[om])}${OMENS[om].name}</b>`:''}<span class="nm">${a.name}</span>${sub}</button>`}).join('');}
+ // tap a signpost: the other map slides in, with the next raid or the nearest place picked
+ function cross(to){snd('open');turn(to,true);paths();const next=AREAS.find(a=>open(a)&&!save.clear[a.id]);places(next);const L=AREAS.filter(a=>regionOf(a)===to&&open(a)),t=spot(save.at)||HOME;token(regionOf(t)===to?t:to?SOUTH:NORTH);details(false);pick(next&&regionOf(next)===to?next:to?L.at(-1):spot('chapel'),true)}
  function token(a){const t=$('token');t.style.left=a.x+'%';t.style.top=a.y+'%'}
  function pick(a,jump){cur=a;tier=a.id==='tower'?0:Math.min(tier,maxTier(a));for(const b of $('nodes').children)b.setAttribute('aria-pressed',b.dataset.a===a.id);side();if(!jump&&(a===HOME||open(a)))token(a);const s=$('mapS'),n=$('nodes').querySelector(`[data-a=${a.id}]`);const go=()=>s.scrollTo({left:n.offsetLeft-s.clientWidth*.42,top:n.offsetTop-s.clientHeight*.4,behavior:jump||matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});jump?requestAnimationFrame(go):go()}
  const raidT=t=>I('raid')+t;
@@ -75,7 +83,7 @@ export function makeScreens(o){const{$,save,keep,icons,snd}=o,list=['map','arm',
   $('aS').innerHTML=STARS.map((f,i)=>`<li>${I('star',v>>i&1?'':'off')}${f(a)}</li>`).join('');if(om){$('aO').hidden=false;$('aO').style.setProperty('--c',om.c);$('aO').innerHTML=`<b>${om.name}.</b> ${om.text}`}
   $('aL').innerHTML=loot.map(k=>{const own=save.own.includes(k),h=a.hard?.includes(k);return`<li class="slot${own?' on':''}">${img(own?k:k+'?',own?ITEMS[k].name:h?'Not found yet, only in harder raids':'Not found yet')}</li>`}).join('');
   $('raidB').disabled=!op;$('raidB').innerHTML=op?raidT(tier?`Raid (${TIERS[tier].name})`:'Raid'):I('lock')+'Locked';$('aP').hidden=op;if(!op)$('aP').textContent=`Clear ${spot(prev).name} to open the way.`}
- $('nodes').onclick=e=>{const b=e.target.closest('button');if(!b||moved)return;snd('tap');if(b.dataset.a==='shop')return shop();pick(spot(b.dataset.a))};
+ $('nodes').onclick=e=>{const b=e.target.closest('button');if(!b||moved)return;snd('tap');if(b.dataset.a==='shop')return shop();if((b.dataset.a==='north'||b.dataset.a==='south')&&b.matches('.lock')){snd('deny');b.querySelector('em').hidden=false;return}if(b.dataset.a==='north'||b.dataset.a==='south')return cross(spot(b.dataset.a).to);pick(spot(b.dataset.a))};
  $('tiers').onclick=e=>{const b=e.target.closest('button');if(b){tier=+b.dataset.t;side()}};
  $('raidB').onclick=async()=>{const b=$('raidB');b.disabled=true;b.textContent='Traveling';snd('open');try{await o.raid(cur.id,tier);if($('talk').hidden)show('')}catch{b.textContent='Try again';b.disabled=false;$('aP').hidden=false;$('aP').textContent='This area did not load. Check your connection.'}};
  // drag the map with a mouse; touch scrolls by itself
@@ -191,7 +199,7 @@ export function makeScreens(o){const{$,save,keep,icons,snd}=o,list=['map','arm',
  $('proB').onclick=()=>prologue(journal);
  // ----- dialogue -----
  let lines=[],at=0,done=null;
- function line(){const[w,t]=lines[at];$('tW').textContent=w;$('tW').hidden=!w;$('tW').dataset.w=w==='Maren'?'m':w==='Handbell'?'h':'';$('tX').textContent=t;$('tX').classList.remove('in');void $('tX').offsetWidth;$('tX').classList.add('in');$('tN').textContent=at===lines.length-1?'Continue':'Next';snd('page');o.speak(t)}
+ function line(){const[w,t]=lines[at];$('tW').textContent=w;$('tW').hidden=!w;$('tW').dataset.w=w==='Maren'?'m':w==='Handbell'||w==='Wren'?'h':'';$('tX').textContent=t;$('tX').classList.remove('in');void $('tX').offsetWidth;$('tX').classList.add('in');$('tN').textContent=at===lines.length-1?'Continue':'Next';snd('page');o.speak(t)}
  const close=()=>{const d=done;done=null;o.mute();show('');d?.()};
  function talk(l,d){lines=l;at=0;done=d;show('talk');line();$('tN').focus({preventScroll:true})}
  $('talk').onclick=e=>{if(e.target.closest('#tS'))return close();if(done&&++at<lines.length)line();else if(done)close()};
